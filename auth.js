@@ -7,6 +7,12 @@
   var on = !!BASE;
   var TK = 'ss_token';
 
+  /* Microsoft sign-in opens this page in a pop-up; hand the result back and close it. */
+  if (window.opener && /[#&]id_token=/.test(location.hash)) {
+    try { window.opener.postMessage({ ssms: location.hash }, location.origin); } catch (e) {}
+    window.close(); return;
+  }
+
   var TX = {
     login_b: { en: 'Log in', hi: 'लॉग इन', zh: '登录', ar: 'تسجيل الدخول', ru: 'Войти', ml: 'ലോഗിൻ', te: 'లాగిన్', fr: 'Se connecter', es: 'Iniciar sesión', id: 'Masuk' },
     nav_class_track: { en: 'Class Tracking' }, nav_teacher_track: { en: 'Teacher Tracking' },
@@ -22,7 +28,11 @@
     au_hint_user: { en: '3 to 24 characters: letters, numbers, dots or underscores.' },
     au_hint_pass: { en: 'At least 6 characters.' },
     au_monitor: { en: 'You are in a class, so your teacher can see your AI tutor chats and which tools you use.' },
-    au_logged: { en: 'Logged in.' }
+    au_logged: { en: 'Logged in.' },
+    au_google: { en: 'Continue with Google' }, au_ms: { en: 'Continue with Microsoft' }, au_or: { en: 'or' },
+    au_finish: { en: 'Almost done. Pick your role, accept the terms, then create your account.' },
+    au_finish_go: { en: 'Create account' },
+    au_oauth_fail: { en: 'Sign-in was cancelled or blocked. Allow pop-ups and try again.' }
   };
   Object.keys(TX).forEach(function (k) {
     Object.keys(window.I18N || {}).forEach(function (l) {
@@ -134,8 +144,92 @@
       } catch (e) { err.textContent = e.message; go.textContent = old; }
       busy = false; go.disabled = false; if (go.textContent === t('au_wait')) paint();
     }
-    form.addEventListener('submit', function (e) { e.preventDefault(); submit(); });
-    go.addEventListener('click', submit);
+
+    /* ---- Google / Microsoft ---- */
+    var CFG = window.SS_BACKEND || {};
+    var pending = null; // a verified-by-provider token waiting for the person to pick a role
+    function finishOAuth(out) {
+      SS.LS.set(TK, out.token); SS.setUser(out.user); m.close(); SS.toast(out.monitored ? t('au_monitor') : t('au_logged')); startBeat();
+    }
+    async function oauth(provider, idToken, fromPending) {
+      err.textContent = '';
+      try {
+        var out = await call('POST', '/api/oauth/' + provider, { idToken: idToken, role: role, terms: (mode === 'signup' || fromPending) && tOk.checked });
+        if (out.needSignup) {
+          pending = { provider: provider, idToken: idToken };
+          mode = 'signup'; paint();
+          [uI, pI].forEach(function (n) { n.parentNode.hidden = true; }); nameF.hidden = true;
+          go.textContent = t('au_finish_go'); sw.hidden = true; oBox.hidden = true;
+          err.textContent = fromPending ? t('au_need_terms') : t('au_finish');
+          err.className = fromPending ? 'status err' : 'status';
+          return;
+        }
+        finishOAuth(out);
+      } catch (e) { err.className = 'status err'; err.textContent = e.message; }
+    }
+    var origSubmit = submit;
+    function submit2(e) {
+      if (e) e.preventDefault();
+      if (pending) {
+        if (!tOk.checked) { err.className = 'status err'; err.textContent = t('au_need_terms'); return; }
+        oauth(pending.provider, pending.idToken, true); return;
+      }
+      origSubmit();
+    }
+    go.addEventListener('click', submit2);
+    form.addEventListener('submit', submit2);
+    var oBox = el('div', 'au-oauth');
+    if (CFG.GOOGLE_CLIENT_ID || CFG.MS_CLIENT_ID) {
+      oBox.appendChild(el('div', 'au-or', t('au_or')));
+      if (CFG.GOOGLE_CLIENT_ID) {
+        var gHost = el('div', 'au-gbtn');
+        oBox.appendChild(gHost);
+        loadGoogle().then(function () {
+          window.google.accounts.id.initialize({ client_id: CFG.GOOGLE_CLIENT_ID, callback: function (r) { if (r && r.credential) oauth('google', r.credential); } });
+          window.google.accounts.id.renderButton(gHost, { theme: 'outline', size: 'large', text: 'continue_with', width: 280 });
+        }).catch(function () { gHost.textContent = ''; });
+      }
+      if (CFG.MS_CLIENT_ID) {
+        var mb = el('button', 'btn ghost au-ms', t('au_ms')); mb.type = 'button';
+        mb.addEventListener('click', function () { msSignIn().then(function (tok) { oauth('microsoft', tok); }).catch(function () { err.className = 'status err'; err.textContent = t('au_oauth_fail'); }); });
+        oBox.appendChild(mb);
+      }
+      body.appendChild(oBox);
+    }
+  }
+  var gLoad = null;
+  function loadGoogle() {
+    if (gLoad) return gLoad;
+    gLoad = new Promise(function (res, rej) {
+      if (window.google && window.google.accounts) return res();
+      var sc = document.createElement('script'); sc.src = 'https://accounts.google.com/gsi/client'; sc.async = true;
+      sc.onload = function () { res(); }; sc.onerror = function () { gLoad = null; rej(new Error('load')); };
+      document.head.appendChild(sc);
+    });
+    return gLoad;
+  }
+  function msSignIn() {
+    return new Promise(function (res, rej) {
+      var nonce = Array.prototype.map.call(crypto.getRandomValues(new Uint8Array(16)), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      var redirect = location.origin + location.pathname;
+      var url = 'https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=' + encodeURIComponent(window.SS_BACKEND.MS_CLIENT_ID) +
+        '&response_type=id_token&response_mode=fragment&scope=' + encodeURIComponent('openid profile email') +
+        '&redirect_uri=' + encodeURIComponent(redirect) + '&nonce=' + nonce + '&prompt=select_account';
+      var w = window.open(url, 'ssms', 'width=480,height=640');
+      if (!w) return rej(new Error('popup'));
+      var done = false;
+      function fin(fn, v) { if (done) return; done = true; window.removeEventListener('message', onMsg); clearInterval(iv); fn(v); }
+      function onMsg(ev) {
+        if (ev.origin !== location.origin || !ev.data || !ev.data.ssms) return;
+        var p = new URLSearchParams(String(ev.data.ssms).replace(/^#/, ''));
+        var tok = p.get('id_token');
+        if (!tok) return fin(rej, new Error('none'));
+        try { var c = JSON.parse(atob(tok.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); if (c.nonce !== nonce) return fin(rej, new Error('nonce')); } catch (e) { return fin(rej, e); }
+        fin(res, tok);
+      }
+      window.addEventListener('message', onMsg);
+      var iv = setInterval(function () { if (w.closed) fin(rej, new Error('closed')); }, 600);
+    });
   }
   SS.onLoginClick = function (btn) { openLogin(btn); return true; };
   SS.onLogout = function () { try { call('POST', '/api/logout'); } catch (e) {} SS.LS.del(TK); SS.LS.del('ss_user'); stopBeat(); };

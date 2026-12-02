@@ -18,7 +18,7 @@ window.I18N.en = {
   vr_h: 'VR Headset Addons',
   vr_intro: 'To make learning much more interactive, EduPulse has decided to create VR headset addons, with three main models.',
   vr_basic_d: 'Features a cardboard structure, a neodymium ring magnet and a ceramic disc magnet to form an input, a headstrap, and biconvex lenses (25 mm diameter, 45 mm focal length) to create a great 3D experience.',
-  vr_mpro_d: 'Features a polycarbonate body shell with 25 mm by 45 mm optic lenses, a premium headstrap, and face cushioning to allow for more comfortable learning. It has a locking mechanism, and 2 inputs can be taken at a time.',
+  vr_mpro_d: 'Features a polycarbonate body shell with adjustable optic lenses, a premium headstrap, and face cushioning to allow for more comfortable learning. It has a locking mechanism, and 2 inputs can be taken at a time.',
   vr_pro_d: 'Has its own screen, two controllers supporting up to 5 inputs alongside analog sticks, face cushioning, premium optic lenses, and an audio system to immerse the user in learning. It has an elite cooling and thermal unit, a durable polycarbonate and polyamide structure for maximum durability, a much longer battery life, and an upgrade from a 60 Hz screen to a 90 Hz screen.',
   market_note: 'Price depends on market conditions',
   pro_from: 'From AED 400 (basic version)', pro_upto: 'Up to AED 799 (8 inputs)',
