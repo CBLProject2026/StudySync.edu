@@ -1,8 +1,5 @@
-/* Groq client for StudySync.
-   Models: Main AI and Flashcards use gpt-oss-20b. Syllabus Analyzer, Exam Generator and the
-   Career Counselor use gpt-oss-120b. The Voice Assistant transcribes with whisper-large-v3-turbo.
-   When no Groq key is set, or Groq cannot be reached (for example in a sandboxed preview),
-   text features fall back to Claude if the page is allowed to ask it. */
+/* Groq client for StudySync.*/
+
 (function () {
   'use strict';
   var SS = window.SS, t = SS.t;
