@@ -1,10 +1,4 @@
-/* StudySync settings. Edit the values below, then redeploy.
- *
- * GROQ_API_KEY: every AI feature (Main AI, Flashcards, Syllabus Analyzer, Exam Generator,
- * Voice Assistant, Career Counselor) calls Groq with this key. Anything you put here is
- * visible to every visitor of a public site, so a shared key can be copied and used up.
- * Leave it empty to let each person paste their own key in Settings (kept in their browser only).
- */
+
 window.SS_CONFIG = {
   GROQ_API_KEY: "",
 
