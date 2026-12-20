@@ -16,6 +16,7 @@ window.I18N.en = {
   role_aaradhya: 'Responsible for conducting the survey alongside Vehan. Conducted thorough research on the topic and helped formulate the idea alongside Eashan.',
   pricing_h: 'Pricing', p_private: 'For Private Schools', p_ngo: 'For NGOs', p_single: 'Single Package', per_student: 'per student', per_month: 'per month',
   vr_h: 'VR Headset Addons',
+  vrcta_k: 'Immersive learning', vrcta_t: 'Enter The VR Hub', vrcta_s: 'Step inside chemistry, biology, geography and physics.',
   vr_intro: 'To make learning much more interactive, EduPulse has decided to create VR headset addons, with three main models.',
   vr_basic_d: 'Features a cardboard structure, a neodymium ring magnet and a ceramic disc magnet to form an input, a headstrap, and biconvex lenses (25 mm diameter, 45 mm focal length) to create a great 3D experience.',
   vr_mpro_d: 'Features a polycarbonate body shell with adjustable optic lenses, a premium headstrap, and face cushioning to allow for more comfortable learning. It has a locking mechanism, and 2 inputs can be taken at a time.',

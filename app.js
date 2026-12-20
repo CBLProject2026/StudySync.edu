@@ -362,6 +362,7 @@
   });
   $('#peek').addEventListener('click', function () { showView('term'); });
   $('#openTermBtn').addEventListener('click', function () { showView('term'); });
+  $('#vrCta').addEventListener('click', function () { showView('vr'); });
   window.addEventListener('hashchange', function () {
     var h = (location.hash || '').replace('#', '');
     var name = 'home';
