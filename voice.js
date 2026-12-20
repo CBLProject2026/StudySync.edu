@@ -94,13 +94,16 @@
     } catch (e) { setState('idle'); setStatus(SS.AI.errorText(e), true); }
   }
 
+  var pick = null;
+  /* From the Ledger: start a fresh voice conversation about a topic from the study plan. */
+  SS.tools.voiceStart = function (text) { if (!log || state !== 'idle') return; hist = []; log.textContent = ''; stopSpeech(); heardLang = ''; addMsg('you', text); reply(text); };
   SS.registerView('voice', {
     init: function (r) {
       root = r;
       r.innerHTML =
         '<div class="wrap tool-page">' +
         '<div class="term-head"><h1 data-i18n="vo_h"></h1><button class="btn ghost" id="voHome" type="button" data-i18n="home"></button></div>' +
-        '<p class="sub" data-i18n="vo_sub"></p>' +
+        '<p class="sub" data-i18n="vo_sub"></p><div id="voPick"></div>' +
         '<div class="voice-stage">' +
         '<button class="mic" id="micBtn" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4M8 22h8"/></svg><span class="mic-label"></span></button>' +
         '<p class="status" id="voStatus" role="status"></p>' +
@@ -121,7 +124,9 @@
       });
       textIn.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
       setState('idle');
+      pick = SS.ledger.picker('voice'); $('#voPick').appendChild(pick.node);
     },
+    onShow: function () { if (pick) pick.refresh(); },
     onHide: function () {
       stopSpeech();
       if (state === 'rec') { discard = true; stop(); }

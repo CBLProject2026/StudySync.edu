@@ -30,6 +30,9 @@
     lp_opt_sound: 'Sound', lp_opt_vol: 'Volume', lp_opt_chime: 'Soft chime when a block ends', lp_opt_preview: 'Listen', lp_opt_stop: 'Stop',
     lp_snd_pads: 'Calm pads', lp_snd_keys: 'Gentle keys', lp_snd_rain: 'Soft rain',
     lp_opt_note: 'The music is made live by your browser, so it needs no download and works offline.',
+    lp_prep: 'Prepare for my exam with my study plan', lp_prep_go: 'Start practice', lp_prep_pick: 'Choose a topic from your plan',
+    lp_focus_on: 'Practising: {x}', lp_focus_rm: 'Stop', lp_prep_none: 'Create a study plan in the Ledger to practise its topics here.',
+    lp_act_tutor: 'AI tutor', lp_act_voice: 'Voice', lp_act_exam: 'Practice exam', lp_practice: 'Practise this topic with',
     lp_stat_sessions: 'Study days', lp_saved_ok: 'Plan saved.'
   };
   Object.keys(TX).forEach(function (k) { Object.keys(window.I18N || {}).forEach(function (l) { if (window.I18N[l]) window.I18N[l][k] = TX[k]; }); });
@@ -378,7 +381,7 @@
       dayBox.textContent = '';
       var s = sessions.filter(function (x) { return x.date === viewDate; })[0];
       if (!s) { dayBox.appendChild(el('p', 'sc-empty', viewDate < plan.startDate || viewDate > plan.endDate ? t('lp_out') : t('lp_rest'))); return; }
-      s.blocks.forEach(function (b) { dayBox.appendChild(blockRow(b)); });
+      s.blocks.forEach(function (b) { dayBox.appendChild(blockRow(b, { plan: plan, date: viewDate })); });
     }
     paintDay();
 
@@ -395,7 +398,7 @@
     });
     body.appendChild(rm);
   }
-  function blockRow(b) {
+  function blockRow(b, ctx) {
     var row = el('div', 'block ' + b.kind);
     row.appendChild(el('div', 'bar'));
     row.appendChild(el('div', 'time', fmt(b.start) + ' – ' + fmt(b.start + b.len)));
@@ -406,6 +409,14 @@
     info.appendChild(el('div', 'type', sub + ' · ' + t('lg_min', { n: b.len })));
     row.appendChild(info);
     if (b.kind === 'study' && b.difficulty) row.appendChild(levelPill(b.difficulty));
+    if (ctx && b.kind === 'study' && b.topic) {
+      var item = { plan: ctx.plan.name, goal: ctx.plan.answers.goals || '', endDate: ctx.plan.endDate, date: ctx.date, subject: b.label, topic: b.topic, difficulty: b.difficulty || 1 };
+      var ac = el('div', 'lg-acts'); ac.appendChild(el('span', 'hint', t('lp_practice')));
+      [['tutor', 'lp_act_tutor'], ['voice', 'lp_act_voice'], ['exam', 'lp_act_exam']].forEach(function (x) {
+        var bt = el('button', 'btn ghost sm', t(x[1])); bt.type = 'button'; bt.addEventListener('click', function () { practice(item, x[0]); }); ac.appendChild(bt);
+      });
+      row.classList.add('has-acts'); row.appendChild(ac);
+    }
     return row;
   }
 
@@ -448,7 +459,7 @@
         var s = ss.filter(function (x) { return x.date === selDate; })[0]; cur = s ? s.blocks : [];
       }
       if (!cur.length) list.appendChild(el('p', 'sc-empty', t('lp_rest')));
-      cur.forEach(function (b) { list.appendChild(blockRow(b)); });
+      var cplan = planById(selPlan); cur.forEach(function (b) { list.appendChild(blockRow(b, cplan ? { plan: cplan, date: selDate } : null)); });
       go.disabled = !cur.length;
     }
     ps.addEventListener('change', function () { selPlan = ps.value; selDate = null; paint(); });
@@ -544,6 +555,78 @@
     syncDisabled();
   }
 
+
+  /* ---------- connection to the AI tutor, voice assistant and exam generator ---------- */
+  var focusCbs = [], focusNow = null;
+  function clean(x, n) { return String(x == null ? '' : x).replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, n || 120); }
+  SS.focus = {
+    get: function () { return focusNow; },
+    set: function (f) { focusNow = f ? { plan: clean(f.plan, 80), goal: clean(f.goal, 120), endDate: clean(f.endDate, 10), subject: clean(f.subject, 60), topic: clean(f.topic, 140), difficulty: Math.min(5, Math.max(1, Math.round(Number(f.difficulty)) || 1)) } : null; focusCbs.forEach(function (c) { try { c(focusNow); } catch (e) {} }); },
+    clear: function () { SS.focus.set(null); },
+    onChange: function (c) { focusCbs.push(c); },
+    /* Added to the tutor's instructions while a plan topic is selected. */
+    block: function () {
+      var f = focusNow; if (!f) return '';
+      return '\nSTUDY PLAN CONTEXT: The student is preparing for an exam' + (f.goal ? ' (their goal: ' + f.goal + ')' : '') + (f.endDate ? ' and their plan ends on ' + f.endDate : '') + '. Current focus: ' + f.subject + ', topic "' + f.topic + '", difficulty level ' + f.difficulty + ' of 5 (1 introductory, 5 advanced). ' +
+        'Help them prepare for the exam on this topic at this level. Ask ONE exam-style practice question at a time on this topic and wait for their answer. Then follow the rules above: say whether the reasoning is on track, give a hint if it is not, and confirm and ask them to explain once they get it right. After two good answers in a row, ask a slightly harder question; if they struggle, step back to an easier one. Do not give the answer to a question before the student has attempted it. Stay on this topic unless the student asks for something else.';
+    }
+  };
+  async function topicsNow() {
+    if (plans === null) plans = await loadPlans();
+    var today = ymd(new Date()), out = [];
+    plans.forEach(function (p) {
+      if (p.endDate < today) return;
+      var s = sessionsOf(p).filter(function (x) { return x.date >= today; })[0]; if (!s) return;
+      var seen = {};
+      s.blocks.forEach(function (b) {
+        if (b.kind !== 'study' || !b.topic || seen[b.label + '|' + b.topic]) return; seen[b.label + '|' + b.topic] = 1;
+        out.push({ plan: p.name, goal: (p.answers && p.answers.goals) || '', endDate: p.endDate, date: s.date, subject: b.label, topic: b.topic, difficulty: b.difficulty || 1 });
+      });
+    });
+    return out;
+  }
+  function levelDiff(n) { return n <= 2 ? 'easy' : n >= 4 ? 'hard' : 'medium'; }
+  function practice(item, kind) {
+    SS.focus.set(item);
+    var f = SS.focus.get();
+    var msg = 'I am preparing for my exam. Please start with a practice question on ' + f.subject + ': ' + f.topic + ' (level ' + f.difficulty + ' of 5).';
+    if (kind === 'exam') {
+      SS.showView('term');
+      if (SS.tools.openTab) SS.tools.openTab('exam');
+      if (SS.tools.examStart) SS.tools.examStart(f.subject + ': ' + f.topic + (f.goal ? ' (' + f.goal + ')' : ''), levelDiff(f.difficulty));
+    } else if (kind === 'voice') {
+      SS.showView('voice');
+      if (SS.tools.voiceStart) SS.tools.voiceStart(msg);
+    } else {
+      SS.showView('term');
+      if (SS.tools.practice) SS.tools.practice(msg);
+    }
+  }
+  /* A small bar for the tutor and voice pages: pick a topic from the Ledger plan and start practising it. */
+  function picker(kind) {
+    var bar = el('div', 'syl-bar lg-pick'); bar.hidden = true;
+    var title = el('span', 'lg-pick-t'), sel = el('select'), go = el('button', 'btn sm', t('lp_prep_go')), rm = el('button', 'btn ghost sm', t('lp_focus_rm'));
+    sel.setAttribute('aria-label', t('lp_prep_pick')); go.type = 'button'; rm.type = 'button';
+    bar.append(title, sel, go, rm);
+    var list = [];
+    async function refresh() {
+      var f = SS.focus.get();
+      try { list = await topicsNow(); } catch (e) { list = []; }
+      sel.textContent = '';
+      list.forEach(function (x, i) {
+        var o = el('option', null, (x.date !== ymd(new Date()) ? niceShort(x.date) + ' · ' : '') + x.subject + ' · ' + x.topic + ' (' + t('lp_level', { n: x.difficulty }) + ')'); o.value = String(i); sel.appendChild(o);
+      });
+      title.textContent = f ? t('lp_focus_on', { x: f.subject + ' · ' + f.topic + ' · ' + t('lp_level', { n: f.difficulty }) }) : t('lp_prep');
+      rm.hidden = !f; sel.hidden = !list.length; go.hidden = !list.length;
+      bar.hidden = !f && !list.length;
+    }
+    go.addEventListener('click', function () { var x = list[Number(sel.value)]; if (x) practice(x, kind); });
+    rm.addEventListener('click', function () { SS.focus.clear(); });
+    SS.focus.onChange(refresh);
+    return { node: bar, refresh: refresh };
+  }
+  SS.ledger = { topics: topicsNow, picker: picker, practice: practice };
+
   SS.registerView('ledger', {
     init: function (r) {
       root = r;
@@ -558,7 +641,7 @@
     onHide: function () { if (run) endRun(false); else SS.music.stop(); }
   });
   SS.onLang(function () { if (body) render(); });
-  SS.onAuth && SS.onAuth(function () { plans = null; openPlan = null; mode = 'list'; if (run) endRun(false); if (body) render(); });
+  SS.onAuth && SS.onAuth(function () { SS.focus.clear(); plans = null; openPlan = null; mode = 'list'; if (run) endRun(false); if (body) render(); });
   /* for tests */
   SS._ledger = { sessionsOf: sessionsOf, fallbackStages: fallbackStages, cleanStages: cleanStages };
 })();

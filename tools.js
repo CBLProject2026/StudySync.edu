@@ -262,6 +262,8 @@
       bNew.addEventListener('click', function () { out.textContent = ''; score.textContent = ''; $('#egIn').focus(); });
     }
 
+    /* From the Ledger: fill in a topic and level and generate straight away. */
+    SS.tools.examStart = function (text, diff) { $('#egIn').value = text; $('#egD').value = diff; $('#egGo').click(); };
     $('#egGo').addEventListener('click', async function () {
       if (busy) return;
       var text = $('#egIn').value.trim(), n = clampInt($('#egN').value, 3, 20, 8), diff = $('#egD').value;

@@ -333,3 +333,10 @@ a.vr-card:hover, a.vr-card:focus-visible { transform: translateY(-8px); border-c
 .lg-done { color: #1f8a57; font-weight: 700; margin-bottom: 0.8rem; }
 .chips button.chip { cursor: pointer; border: 1px solid var(--line); background: var(--surface); color: inherit; font: inherit; }
 @media print { .lg-tabs, .term-head .btn, .rs-actions, .lg-datenav { display: none !important; } }
+
+/* Study plan connection on the tutor / voice pages and in the Ledger */
+.lg-pick { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+.lg-pick .lg-pick-t { font-weight: 700; flex: 1 1 14rem; min-width: 0; overflow-wrap: anywhere; }
+.lg-pick select { flex: 2 1 14rem; min-width: 0; max-width: 100%; padding: 0.5rem 0.7rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; }
+.block.has-acts { flex-wrap: wrap; }
+.lg-acts { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding-inline-start: calc(4px + 0.9rem); }

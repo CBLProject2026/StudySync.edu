@@ -121,6 +121,9 @@
     if (name === 'chat' && input) input.focus();
   }
   SS.tools.openTab = openTab;
+  var pick = null;
+  /* From the Ledger: start a fresh chat about a topic from the study plan. */
+  SS.tools.practice = function (text) { if (pending) return; newChat(); openTab('chat'); ask(text); };
 
   SS.registerView('term', {
     init: function (r) {
@@ -135,6 +138,7 @@
         '<button class="tab" role="tab" data-tab="exam" data-i18n="tab_exam"></button></div>' +
         '<section class="panel" data-panel="chat" role="tabpanel">' +
         '<p class="sub" data-i18n="term_sub"></p>' +
+        '<div id="planPick"></div>' +
         '<div class="syl-bar" id="sylBar" hidden><label class="check"><input type="checkbox" id="sylOn"><span id="sylTxt"></span></label>' +
         '<button class="btn ghost sm" id="sylRm" type="button" data-i18n="sy_remove"></button></div>' +
         '<div class="term" id="termBox">' +
@@ -185,8 +189,9 @@
       SS.$('#sylOn', r).addEventListener('change', function (e) { SS.syllabus.setOn(e.target.checked); });
       SS.$('#sylRm', r).addEventListener('click', function () { SS.syllabus.clear(); });
       SS.syllabus.onChange(renderSyl); renderSyl();
+      pick = SS.ledger.picker('tutor'); SS.$('#planPick', r).appendChild(pick.node);
     },
-    onShow: function () { renderIntro(); }
+    onShow: function () { renderIntro(); if (pick) pick.refresh(); }
   });
   SS.onLang(function () { renderIntro(); renderHist(); renderSyl(); });
   SS.onAuth(function (ok) { if (!ok) { hist = []; chatId = null; if (histEl) histEl.hidden = true; if (log) { log.textContent = ''; renderIntro(); } } });
