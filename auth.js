@@ -29,6 +29,8 @@
     au_hint_pass: { en: 'At least 6 characters.' },
     au_monitor: { en: 'You are in a class, so your teacher can see your AI tutor chats and which tools you use.' },
     au_logged: { en: 'Logged in.' },
+    rs_susp_title: { en: 'Account suspended' }, rs_susp_text: { en: 'Your school ({org}) has suspended your StudySync account. Please speak to your teacher.' },
+    rs_logout: { en: 'Log out' }, rs_ai_text: { en: 'The AI has been turned off for your account by {org}.' },
     au_google: { en: 'Continue with Google' }, au_ms: { en: 'Continue with Microsoft' }, au_or: { en: 'or' },
     au_finish: { en: 'Almost done. Pick your role, accept the terms, then create your account.' },
     au_finish_go: { en: 'Create account' },
@@ -70,6 +72,7 @@
     try { data = await res.json(); } catch (e) {}
     if (!res.ok) {
       var er = new Error(data.error || ('Error ' + res.status)); er.status = res.status;
+      if (res.status === 403 && data.banned) applyRestriction({ level: 'banned', org: data.org, reason: data.reason });
       if (res.status === 401 && token() && path !== '/api/login') { SS.LS.del(TK); SS.setUser(null); }
       throw er;
     }
@@ -80,6 +83,28 @@
     put: function (p, b) { return call('PUT', p, b || {}); }, del: function (p) { return call('DELETE', p); } };
   if (!on) return;
   SS.backendOn = true;
+
+  /* School restrictions: the AI turned off (a notice) or the account suspended (a screen that blocks the site). */
+  var banEl = null, aiEl = null;
+  function applyRestriction(r) {
+    if (banEl) { banEl.remove(); banEl = null; }
+    if (aiEl) { aiEl.remove(); aiEl = null; }
+    SS.restriction = r || null;
+    if (!r) return;
+    var why = r.reason ? ' ' + r.reason : '';
+    if (r.level === 'banned') {
+      banEl = el('div', 'rs-ban'); banEl.setAttribute('role', 'alertdialog');
+      var box = el('div', 'rs-ban-box');
+      box.appendChild(el('h2', null, t('rs_susp_title')));
+      box.appendChild(el('p', null, t('rs_susp_text', { org: r.org || '' })));
+      if (r.reason) box.appendChild(el('p', 'hint', r.reason));
+      var lo = el('button', 'btn', t('rs_logout')); lo.type = 'button';
+      lo.addEventListener('click', function () { SS.onLogout(); SS.setUser(null); applyRestriction(null); });
+      box.appendChild(lo); banEl.appendChild(box); document.body.appendChild(banEl);
+    } else if (r.level === 'no_ai') {
+      aiEl = el('div', 'rs-bar', t('rs_ai_text', { org: r.org || '' }) + why); aiEl.setAttribute('role', 'status'); document.body.appendChild(aiEl);
+    }
+  }
 
   /* Relabel the header button: this is a username/password login now. */
   (function () {
@@ -139,7 +164,7 @@
           : await call('POST', '/api/login', { username: uI.value, password: pI.value, role: role });
         SS.LS.set(TK, out.token);
         if (mode === 'signup') { try { await call('POST', '/api/terms'); } catch (e) {} }
-        SS.setUser(out.user); m.close(); SS.toast(out.monitored ? t('au_monitor') : t('au_logged'));
+        SS.setUser(out.user); applyRestriction(out.restriction); m.close(); SS.toast(out.monitored ? t('au_monitor') : t('au_logged'));
         startBeat();
       } catch (e) { err.textContent = e.message; go.textContent = old; }
       busy = false; go.disabled = false; if (go.textContent === t('au_wait')) paint();
@@ -149,7 +174,7 @@
     var CFG = window.SS_BACKEND || {};
     var pending = null; // a verified-by-provider token waiting for the person to pick a role
     function finishOAuth(out) {
-      SS.LS.set(TK, out.token); SS.setUser(out.user); m.close(); SS.toast(out.monitored ? t('au_monitor') : t('au_logged')); startBeat();
+      SS.LS.set(TK, out.token); SS.setUser(out.user); applyRestriction(out.restriction); m.close(); SS.toast(out.monitored ? t('au_monitor') : t('au_logged')); startBeat();
     }
     async function oauth(provider, idToken, fromPending) {
       err.textContent = '';
@@ -232,14 +257,14 @@
     });
   }
   SS.onLoginClick = function (btn) { openLogin(btn); return true; };
-  SS.onLogout = function () { try { call('POST', '/api/logout'); } catch (e) {} SS.LS.del(TK); SS.LS.del('ss_user'); stopBeat(); };
+  SS.onLogout = function () { applyRestriction(null); try { call('POST', '/api/logout'); } catch (e) {} SS.LS.del(TK); SS.LS.del('ss_user'); stopBeat(); };
 
   /* ---- Restore session on page load ---- */
   SS.LS.del('ss_user');
   SS.setUser(null);
   if (token()) {
     call('GET', '/api/me').then(function (r) {
-      SS.setUser(r.user); startBeat();
+      SS.setUser(r.user); applyRestriction(r.restriction); startBeat();
       var h = (location.hash || '').replace('#', '');
       if (h) window.dispatchEvent(new Event('hashchange'));
     }).catch(function (e) { if (!e.network) SS.LS.del(TK); });

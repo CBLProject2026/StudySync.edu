@@ -199,34 +199,12 @@
     ['Eashan Falnikar', 'EF', 'role_eashan'], ['Vivaan Agrawal', 'VA', 'role_vivaan'], ['Madhav Hissaria', 'MH', 'role_madhav'],
     ['Vehan Markandeya', 'VM', 'role_vehan'], ['Aaradhya Soni', 'AS', 'role_aaradhya']
   ];
-  var PLANS = [
-    { id: 'private', name: 'p_private', price: 'AED 5', unit: 'per_student', alt: '₹120 · $1.36' },
-    { id: 'ngo', name: 'p_ngo', price: 'AED 3', unit: 'per_student', alt: '₹72 · $0.82' },
-    { id: 'single', name: 'p_single', price: 'AED 7', unit: 'per_month', alt: '₹168 · $1.91' }
-  ];
   var VR = [
-    { id: 'basic', name: 'EduPulse Basic', desc: 'vr_basic_d', price: ['AED 4–8'], alt: 'INR 86–172' },
-    { id: 'mobile', name: 'EduPulse Mobile Pro', desc: 'vr_mpro_d', price: ['AED 34–68'], alt: 'INR 800–1,800', note: 'market_note' },
-    { id: 'pro', name: 'EduPulse Pro', desc: 'vr_pro_d', lines: ['pro_from', 'pro_upto'] }
+    { id: 'basic', name: 'EduPulse Basic', desc: 'vr_basic_d' },
+    { id: 'mobile', name: 'EduPulse Mobile Pro', desc: 'vr_mpro_d' },
+    { id: 'pro', name: 'EduPulse Pro', desc: 'vr_pro_d' }
   ];
 
-  function tile(heading, onOpen) {
-    var a = el('article', 'tile');
-    a.tabIndex = 0; a.setAttribute('role', 'button');
-    a.appendChild(el('h3', null, heading));
-    var warn = el('p', 'warn'); warn.setAttribute('role', 'alert');
-    a._warn = warn; a._timer = null;
-    function go() {
-      if (!user) {
-        warn.textContent = t('please_login');
-        a.classList.remove('shake'); void a.offsetWidth; a.classList.add('shake');
-        clearTimeout(a._timer); a._timer = setTimeout(function () { warn.textContent = ''; a.classList.remove('shake'); }, 2800);
-      } else { onOpen(a); }
-    }
-    a.addEventListener('click', go);
-    a.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
-    return a;
-  }
   function renderContent() {
     var tg = $('#teamGrid'); tg.textContent = '';
     TEAM.forEach(function (m) {
@@ -236,27 +214,11 @@
       c.appendChild(el('p', null, t(m[2])));
       tg.appendChild(c);
     });
-    var pg = $('#planGrid'); pg.textContent = '';
-    PLANS.forEach(function (p) {
-      var a = tile(t(p.name), function (n) { openBuy('plan', p, n); });
-      var pr = el('div', 'price', p.price); pr.appendChild(el('small', null, t(p.unit)));
-      a.appendChild(pr);
-      a.appendChild(el('div', 'alt-cur', p.alt));
-      a.appendChild(a._warn);
-      pg.appendChild(a);
-    });
     var vg = $('#vrGrid'); vg.textContent = '';
     VR.forEach(function (v) {
-      var a = tile(v.name, function (n) { openBuy('vr', v, n); });
+      var a = el('article', 'tile static');
+      a.appendChild(el('h3', null, v.name));
       a.appendChild(el('p', 'desc', t(v.desc)));
-      if (v.lines) {
-        v.lines.forEach(function (k) { a.appendChild(el('div', 'price sm', t(k))); });
-      } else {
-        a.appendChild(el('div', 'price', v.price[0]));
-        a.appendChild(el('div', 'alt-cur', v.alt));
-      }
-      if (v.note) a.appendChild(el('p', 'note', t(v.note)));
-      a.appendChild(a._warn);
       vg.appendChild(a);
     });
   }
@@ -365,60 +327,6 @@
     langCbs.forEach(function (f) { try { f(lang); } catch (e) { console.error(e); } });
   }
 
-  /* ---------- Purchase (placeholder) ---------- */
-  function today() { var d = new Date(), m = d.getMonth() + 1, day = d.getDate(); return d.getFullYear() + '-' + (m < 10 ? '0' : '') + m + '-' + (day < 10 ? '0' : '') + day; }
-  function openBuy(kind, item, opener) {
-    var body = $('#buyBody'); body.textContent = '';
-    $('#tBuy').textContent = kind === 'plan' ? t('buy_plan', { name: t(item.name) }) : t('buy_item', { name: item.name });
-    var form = el('form'); form.setAttribute('autocomplete', 'off');
-    body.appendChild(el('p', 'demo', t('demo_note')));
-    body.appendChild(form);
-    var qty = null;
-    function field(id, labelKey, type, attrs) {
-      var w = el('div', 'field'); var l = el('label', null, t(labelKey)); l.htmlFor = 'b_' + id;
-      var i = el(type === 'select' ? 'select' : 'input'); i.id = 'b_' + id;
-      if (type !== 'select') i.type = type;
-      Object.keys(attrs || {}).forEach(function (k) { i.setAttribute(k, attrs[k]); });
-      w.append(l, i); form.appendChild(w); form.lastChild.style.marginBottom = '0.9rem'; return i;
-    }
-    if (kind === 'vr' && item.id === 'pro') {
-      var m = field('model', 'f_model', 'select', { required: '' });
-      [['orig', 'm_orig'], ['eight', 'm_8']].forEach(function (o) { var op = el('option', null, t(o[1])); op.value = o[0]; m.appendChild(op); });
-    }
-    if (kind === 'vr') qty = field('qty', 'f_qty', 'number', { min: '0', max: '9999', step: '1', value: '1', required: '', inputmode: 'numeric' });
-    var name = field('name', 'f_name', 'text', { required: '', autocomplete: 'off' });
-    field('addr', 'f_address', 'text', { required: '', autocomplete: 'off' });
-    if (kind === 'plan') field('start', 'f_start', 'date', { required: '', min: today(), value: today() });
-    field('mail', 'f_email', 'email', { required: '', autocomplete: 'off' });
-    var card = field('card', 'f_card', 'text', { required: '', inputmode: 'numeric', maxlength: '23', placeholder: '•••• •••• •••• ••••', autocomplete: 'off' });
-    var foot = el('div', 'd-foot');
-    var cancel = el('button', 'btn ghost', t('cancel')); cancel.type = 'button'; cancel.addEventListener('click', function () { closeM($('#ovBuy')); });
-    var go = el('button', 'btn', kind === 'plan' ? t('subscribe') : t('purchase')); go.type = 'submit';
-    foot.append(cancel, go); form.appendChild(foot);
-    function digits() { return card.value.replace(/\D/g, ''); }
-    function ok() {
-      var q = true;
-      if (qty) { var n = Number(qty.value); q = qty.value !== '' && Number.isInteger(n) && n > 0 && n <= 9999; }
-      return form.checkValidity() && digits().length >= 12 && q;
-    }
-    function sync() { go.disabled = !ok(); }
-    card.addEventListener('input', function () { card.value = digits().slice(0, 19).replace(/(.{4})/g, '$1 ').trim(); sync(); });
-    form.addEventListener('input', sync); form.addEventListener('change', sync);
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      if (!ok()) return;
-      var first = name.value.trim().split(/\s+/)[0] || '';
-      body.textContent = '';
-      body.appendChild(el('div', 'ok-mark', '✓'));
-      body.appendChild(el('p', 'center', t('thanks', { name: first })));
-      body.appendChild(el('p', 'demo', t('demo_done')));
-      var d = el('div', 'd-foot'); var c = el('button', 'btn', t('done')); c.type = 'button'; c.addEventListener('click', function () { closeM($('#ovBuy')); }); d.appendChild(c); body.appendChild(d);
-      c.focus();
-    });
-    sync();
-    openM($('#ovBuy'), opener);
-    name.setAttribute('data-autofocus', '');
-  }
 
   /* ---------- Views and navigation ---------- */
   var HASH = { term: 'terminal', voice: 'voice', ledger: 'ledger', career: 'career', vr: 'vr', courses: 'courses', classes: 'classes', teachers: 'teachers' };

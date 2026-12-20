@@ -28,6 +28,9 @@
     tt_requests: 'Requests to join', tt_accept: 'Accept', tt_decline: 'Decline', tt_invites: 'Invited (waiting for a reply)',
     tt_remove: 'Remove', tt_assign: 'Assigned to classes', tt_no_cls: 'No classes in this organization yet.', tt_classes_n: '{n} classes',
     tt_using: 'Tools used', tt_visibility_private: 'Private', tt_visibility_public: 'Public',
+    rs_ai_off: 'AI turned off', rs_banned: 'Suspended', rs_off_btn: 'Turn off AI', rs_on_btn: 'Turn AI back on', rs_ban_btn: 'Suspend account', rs_unban_btn: 'Restore account',
+    rs_reason: 'Reason (the student will see it, optional):', rs_off_q: 'Turn off the AI for {n}? They can still use the rest of the site.',
+    rs_ban_q: 'Suspend {n}? They will not be able to use StudySync until you restore them.', rs_done: 'Saved.',
     jo_invites: 'Invitations', jo_mine: 'My organizations', jo_find: 'Find a public organization', jo_search: 'Search by name',
     jo_request: 'Request to join', jo_requested: 'Request sent.', jo_pending: 'Waiting for approval', jo_active: 'Member', jo_none: 'No organizations match.',
     jo_none_mine: 'You have not joined any organization yet.', jo_by: 'by {name}', jo_leave: 'Leave', jo_accept: 'Accept', jo_decline: 'Decline', jo_private_note: 'Private organizations can only be joined by invitation from their founder.'
@@ -185,6 +188,28 @@
           if (s.tools.length) { var tl = el('div', 'sc-chips'); tl.appendChild(el('span', 'hint', t('sc_tools') + ':')); s.tools.forEach(function (x) { tl.appendChild(el('span', 'sc-chip', x.tool + ' × ' + x.n)); }); c.appendChild(tl); }
           if (s.scores.length) { var sl = el('div', 'sc-chips'); sl.appendChild(el('span', 'hint', t('sc_scores') + ':')); s.scores.forEach(function (x) { sl.appendChild(el('span', 'sc-chip', x.title + ' ' + x.score + '/' + x.total)); }); c.appendChild(sl); }
           c.appendChild(btn('ghost sm', t('sc_chats'), function () { showChats(id, s); }));
+          if (s.restriction) {
+            var rp = el('p', 'rs-note', (s.restriction === 'banned' ? t('rs_banned') : t('rs_ai_off')) + (s.restrictionReason ? ': ' + s.restrictionReason : ''));
+            c.appendChild(rp);
+          }
+          var ra = el('div', 'rs-actions');
+          function setR(level, q) {
+            return async function () {
+              var reason = '';
+              if (level !== 'none') {
+                if (!confirm(t(q, { n: s.displayName }))) return;
+                var rr = prompt(t('rs_reason'), ''); if (rr === null) return; reason = rr;
+              }
+              try { await api.put('/api/orgs/' + d.class.orgId + '/students/' + s.id + '/restriction', { level: level, reason: reason }); SS.toast(t('rs_done')); paint(); } catch (e) { fail(e); }
+            };
+          }
+          if (s.restriction === 'banned') { if (d.canBan) ra.appendChild(btn('ghost sm', t('rs_unban_btn'), setR('none'))); }
+          else {
+            if (s.restriction === 'no_ai') ra.appendChild(btn('ghost sm', t('rs_on_btn'), setR('none')));
+            else ra.appendChild(btn('ghost sm', t('rs_off_btn'), setR('no_ai', 'rs_off_q')));
+            if (d.canBan) { var bb = btn('ghost sm danger', t('rs_ban_btn'), setR('banned', 'rs_ban_q')); ra.appendChild(bb); }
+          }
+          c.appendChild(ra);
           list.appendChild(c);
         });
         cBody.appendChild(list);
