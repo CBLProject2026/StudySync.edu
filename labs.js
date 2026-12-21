@@ -168,7 +168,7 @@
     [res, lab, cv, h('small', null, 'Particle model, not to scale. Hotter particles move faster. Very high temperatures go beyond a real Bunsen burner.')].forEach(function (n) { box.appendChild(n); });
     var ps = [], c = cv.getContext('2d');
     for (var k = 0; k < 40; k++) ps.push({ x: 90 + (k % 8) * 20, y: 90 + Math.floor(k / 8) * 18, hx: 90 + (k % 8) * 20, hy: 90 + Math.floor(k / 8) * 18, a: k * 2.4 });
-    (function tick() {
+    requestAnimationFrame(function tick() {
       if (!cv.isConnected) return;
       var s = state() || 'gas', v = Math.sqrt((T + 273) / 298), col = cur && cur.c || '#4a8cff';
       c.clearRect(0, 0, 320, 170);
@@ -183,10 +183,13 @@
         c.beginPath(); c.arc(p.x, p.y, 7, 0, 6.3); c.fillStyle = col; c.fill(); c.strokeStyle = '#555'; c.stroke();
       });
       requestAnimationFrame(tick);
-    })();
+    });
     show(); temp();
     return { el: box, watch: function (it) { cur = it; temp(); }, add: function (it) { if (!it.el && !it.q) { res.textContent = 'The mixing beaker takes elements and ions only.'; return; } if (held.length > 1) held = []; held.push(it); if (it.el) cur = it; temp(); show(); } };
   }
+
+  /* Line drawings, 60 x 80, in the same order as GEAR */
+  var ART = ['M10 15h40v55q0 5-5 5H15q-5 0-5-5zM10 30h10M10 45h10M10 60h10', 'M22 8h16M24 8v55a6 8 0 0 0 12 0V8', 'M23 8h14M25 8v22L8 72q-2 4 3 4h38q5 0 3-4L35 30V8', 'M22 8h16v64H22zM14 76h32M22 22h7M22 34h7M22 46h7M22 58h7', 'M26 30h8v40h-8zM14 76h32v-6H14zM30 28q-10-10 0-24q10 14 0 24M26 58H8', 'M8 30h44M14 30L8 76M46 30l6 46M12 24h36', 'M20 6q18 30 0 68M40 6q-18 30 0 68', 'M4 32h52v16q-10 6-18 0h-16q-8 6-18 0zM4 36L0 28M56 36l4-8', 'M26 6h8v52a9 9 0 1 1-8 0zM30 30v36', 'M24 6h12v14H24zM26 20v38l4 18l4-18V20', 'M6 14h48L34 44v30h-8V44z', 'M6 40h48q-4 26-24 26T6 40M2 40h6', 'M6 20l48 30M12 14l48 30M20 24l-6 10M42 38l-6 10M6 20l6-6M54 50l6-6', 'M24 6h12v8H24zM30 14C4 26 16 48 28 56v20h4V56c12-8 24-30-2-42M22 62h16', 'M6 34h48v38H6zM6 46q12 6 24 0t24 0', 'M6 40h48q-2 30-24 30T6 40M36 40V20q0-10-12-6', 'M10 76h40M42 76Q52 40 30 22M16 8l16 18M24 54h24M22 36l12 12'];
 
   window.SSLabs = { mount: function (root) {
     var grade = 0, cur = null, done = {}, day, key;
@@ -210,7 +213,15 @@
       var sample = bench.querySelector('.sample'), label = sample.nextSibling;
       var mix = mixer(sample);
       ['heat', 'desk', 'heat', 'water', 'bath'].forEach(function (z, i) { bench.children[i].setAttribute('data-drop', z); });
+      var tray = h('div', 'lab-tray'); tray.setAttribute('data-drop', 'desk');
+      var hint = h('span', null, 'Your desk: drag equipment here, or tap it in the Equipment tab.'); tray.appendChild(hint);
+      function icon(i) { var x = h('span'); x.innerHTML = '<svg viewBox="-4 0 68 80" aria-hidden="true"><path d="' + ART[i] + '"/></svg>'; return x.firstChild; }
+      function takeOut(g) {
+        var card = h('div', 'lab-gear'); hint.hidden = true; card.appendChild(icon(g.i)); card.appendChild(h('strong', null, g.n)); card.appendChild(why(GEAR[g.n]));
+        card.appendChild(b('Put away', function () { card.remove(); hint.hidden = tray.children.length > 1; })); tray.appendChild(card);
+      }
       function drop(it, z) {
+        if (it.gear) return takeOut(it);
         if (z === 'mix' || it.q) return mix.add(it);
         pick(it); if (z !== 'desk') { if (it.a[z]) run(z); else out.textContent = 'There is no test for ' + it.n + ' at that station yet.'; }
       }
@@ -247,18 +258,23 @@
         })(pool[(day * 3 + i) % pool.length]);
         side.appendChild(h('small', null, 'New set every day. ' + SAFE));
       }
-      function group(title, kids) { var d = h('details'); d.appendChild(h('summary', null, title)); kids.forEach(function (k) { d.appendChild(k); }); shelf.appendChild(d); }
-      shelf.appendChild(h('h3', null, 'Chemicals'));
+      shelf.className = 'lab-shelf'; var nav = h('div', 'lab-tabs'), panes = h('div', 'lab-pane'); shelf.appendChild(nav); shelf.appendChild(panes);
+      function group(title, kids) {
+        var d = h('div'), t = b(title, function () {
+          [].forEach.call(panes.children, function (p) { p.hidden = p !== d; });
+          [].forEach.call(nav.children, function (n) { n.setAttribute('aria-pressed', n === t); });
+        });
+        kids.forEach(function (k) { d.appendChild(k); }); nav.appendChild(t); panes.appendChild(d);
+      }
       ['Elements', 'Compounds', 'Mixtures', 'Acids and bases'].forEach(function (g) {
         group(g, ITEMS.filter(function (i) { return i.g === g; }).map(function (i) { return drag(b(i.n, function () { pick(i); }), i, drop); }));
       });
       group('Ions', IONS.map(function (i) { return drag(b(i.n, function () { mix.add(i); }), i, drop); }));
-      shelf.firstChild.nextSibling.open = true;
-      shelf.appendChild(h('h3', null, 'Equipment'));
-      group('Scientific equipment', Object.keys(GEAR).map(function (n) { var w = h('div'); w.appendChild(h('strong', null, n)); w.appendChild(why(GEAR[n])); return w; }));
+      group('Equipment', Object.keys(GEAR).map(function (n, i) { var g = { n: n, i: i, gear: true }, x = b(n, function () { takeOut(g); }); x.insertBefore(icon(i), x.firstChild); return drag(x, g, drop); }));
+      nav.firstChild.click();
       var learn = h('div'); learn.appendChild(h('h3', null, 'Learn the concepts'));
       LEARN.forEach(function (s) { var f = s.split('|'); if (+f[0] <= grade) { var d = h('details'); d.appendChild(h('summary', null, 'ⓘ ' + f[1])); d.appendChild(h('p', null, f[2] + (grade >= 7 ? ' ' + f[3] : ''))); learn.appendChild(d); } });
-      [bench, h('p', null, 'Drag a chemical from the shelf onto the burner, sink, water bath or mixing beaker. You can also tap it.'), shelf, acts, out, mix.el, learn].forEach(function (n) { main.appendChild(n); });
+      [bench, tray, h('p', null, 'Drag a chemical from the shelf onto the burner, sink, water bath or mixing beaker. You can also tap it.'), shelf, acts, out, mix.el, learn].forEach(function (n) { main.appendChild(n); });
       grid.appendChild(side); grid.appendChild(main); root.appendChild(grid); tasks();
     }
     start();

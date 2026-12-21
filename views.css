@@ -377,3 +377,11 @@ a.vr-card:hover, a.vr-card:focus-visible { transform: translateY(-8px); border-c
 @keyframes flick{to{transform:scale(.9,1.1)}}
 @keyframes glow{to{background:#ffd75e88;box-shadow:0 0 30px #ffb300}}
 @media(prefers-reduced-motion:reduce){.heat .flame,.lab-mix.go{animation:none}}
+.lab-shelf{display:grid;grid-template-columns:130px minmax(0,1fr);border:2px solid var(--line);border-radius:var(--r);overflow:hidden}
+.lab-tabs{background:var(--surface-2);padding:4px}.lab-tabs .btn{display:block;width:100%;margin:4px 0;white-space:normal}
+.lab-tabs [aria-pressed=true]{background:var(--main);color:var(--on-main)}
+.lab-pane{max-height:260px;overflow:auto;padding:8px}
+.lab svg path{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.lab .chip svg{width:22px;height:28px;vertical-align:middle;margin-inline-end:6px}
+.lab-tray{display:flex;flex-wrap:wrap;gap:10px;min-height:90px;padding:12px;margin:8px 0;border:2px dashed var(--line);border-radius:var(--r)}
+.lab-gear{display:flex;flex-direction:column;align-items:center;width:140px;text-align:center}.lab-gear>svg{width:70px;height:90px}
