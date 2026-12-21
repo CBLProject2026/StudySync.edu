@@ -420,7 +420,7 @@
   }
 
   function selectTab(n) {
-    panelLib.hidden = n !== 'lib'; panelNew.hidden = n !== 'new';
+    panelLib.hidden = n !== 'lib'; panelNew.hidden = n !== 'new'; $('#coLabs', root).hidden = n !== 'labs';
     SS.$$('.tab', tabs).forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-t') === n ? 'true' : 'false'); });
   }
 
@@ -431,13 +431,16 @@
         '<div class="term-head"><h1 data-i18n="co_h"></h1><p class="sub" data-i18n="co_sub"></p></div>' +
         '<div id="coMain"><div class="tabs" role="tablist" id="coTabs">' +
         '<button class="tab" role="tab" type="button" data-t="lib" aria-selected="true" data-i18n="co_tab_lib"></button>' +
-        '<button class="tab" role="tab" type="button" data-t="new" aria-selected="false" data-i18n="co_tab_new"></button></div>' +
+        '<button class="tab" role="tab" type="button" data-t="new" aria-selected="false" data-i18n="co_tab_new"></button>' +
+        '<button class="tab" role="tab" type="button" data-t="labs" aria-selected="false">The Labs (Experimental)</button></div>' +
+        '<div class="panel" id="coLabs" hidden></div>' +
         '<div class="panel" id="coLib"><div id="coList"></div></div>' +
         '<div class="panel" id="coNew" hidden></div></div>' +
         '<div id="coPlay" hidden></div></div>';
       mainEl = $('#coMain', r); playEl = $('#coPlay', r); listEl = $('#coList', r); panelLib = $('#coLib', r); panelNew = $('#coNew', r); tabs = $('#coTabs', r);
       SS.$$('.tab', tabs).forEach(function (b) { b.addEventListener('click', function () { if (b.getAttribute('data-t') === 'new' && !editing) { draft = []; titleI.value = ''; infoT.value = ''; renderBlocks(); } selectTab(b.getAttribute('data-t')); }); });
 
+      window.SSLabs.mount($('#coLabs', r));
       titleI = inp('', t('co_title_ph')); titleI.maxLength = 120;
       infoT = ta('', t('co_info_ph')); infoT.rows = 4;
       var form = el('div', 'tool-form');

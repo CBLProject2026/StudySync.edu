@@ -340,3 +340,27 @@ a.vr-card:hover, a.vr-card:focus-visible { transform: translateY(-8px); border-c
 .lg-pick select { flex: 2 1 14rem; min-width: 0; max-width: 100%; padding: 0.5rem 0.7rem; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: inherit; font: inherit; }
 .block.has-acts { flex-wrap: wrap; }
 .lg-acts { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; padding-inline-start: calc(4px + 0.9rem); }
+
+/* The Labs */
+.lab .btn{margin:3px}
+.lab-warn{border:2px solid var(--danger);border-radius:var(--r);padding:8px 12px;margin:10px 0;font-weight:600}
+.lab-grid{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px}
+.lab aside{background:var(--surface);padding:12px;border-radius:var(--r);align-self:start}
+.lab aside .btn{display:block;width:100%;margin:6px 0;text-align:start;white-space:normal}
+.lab-bench{display:flex;flex-wrap:wrap;justify-content:space-around;align-items:flex-end;gap:12px;padding:16px;border-bottom:14px solid #8a5a34;background:var(--surface-2)}
+.lab-bench>div{display:flex;flex-direction:column;align-items:center;font-size:.8rem}
+.lab-bench i{display:block}
+.burner{width:14px;height:44px;background:#777;border-bottom:8px solid #444}
+.flame{width:16px;height:30px;border-radius:50% 50% 45% 45%;background:#4a8cff;opacity:.3}
+.heat .flame{opacity:1;height:46px}
+.sample{width:46px;height:52px;border:2px solid var(--fg);border-top:0;border-radius:0 0 10px 10px}
+.white .sample{box-shadow:0 0 40px 22px #fff;background:#fff!important}
+.sink{width:70px;height:30px;border:4px solid #8c969f;border-top:0;border-radius:0 0 14px 14px}
+.bath{width:70px;height:38px;border:4px solid #8c969f;background:#9fd0f5}
+.water .sink{background:#4aa8ee}
+.lab-bench.bath i.bath{background:#f0a35c}
+.lab-out{min-height:60px;margin:10px 0}
+.lab-atom{max-width:260px}
+.lab small{display:block;margin-top:8px}
+.lab summary{cursor:pointer;padding:5px 0;font-weight:600}
+@media(max-width:720px){.lab-grid{grid-template-columns:1fr}}
