@@ -84,6 +84,110 @@
     return o + '</svg>';
   }
 
+  /* ---- Drag and drop, ions, mixing and heat ---- */
+  var IONS = 'H|1|H,Li|1|Li,Na|1|Na,K|1|K,Mg|2|Mg,Ca|2|Ca,Ba|2|Ba,Al|3|Al,Fe|2|Fe,Fe|3|Fe,Cu|2|Cu,Ag|1|Ag,Cl|-1|chloride,Br|-1|bromide,I|-1|iodide,F|-1|fluoride,O|-2|oxide,S|-2|sulfide,OH|-1|hydroxide,SO₄|-2|sulfate,CO₃|-2|carbonate,NO₃|-1|nitrate'.split(',').map(function (s) {
+    var f = s.split('|'), q = +f[1], m = Math.abs(q);
+    return { s: f[0], q: q, name: f[2], n: f[0] + (m > 1 ? '⁰¹²³'[m] : '') + (q > 0 ? '⁺' : '⁻') + ' ion', c: q > 0 ? '#f4a9a0' : '#a9c6f4' };
+  });
+  var RANK = 'K Na Li Ba Ca Mg Al Mn Cr Fe H Cu Hg Ag Au'.split(' ');
+  var CH = { K: 1, Na: 1, Li: 1, Ba: 2, Ca: 2, Mg: 2, Al: 3, Mn: 2, Cr: 3, Fe: 2, Cu: 2 };
+  /* pair: product, minimum °C, type */
+  var PAIR = { 'H O': ['Water, H₂O (needs a flame or spark)', 500], 'Cl Na': ['Sodium chloride, NaCl', 100], 'Cl K': ['Potassium chloride, KCl', 25], 'Mg O': ['Magnesium oxide, MgO, with white light', 500], 'C O': ['Carbon dioxide, CO₂', 700], 'O S': ['Sulfur dioxide, SO₂', 250], 'Fe S': ['Iron sulfide, FeS', 500], 'Ca O': ['Calcium oxide, CaO', 400], 'Li O': ['Lithium oxide, Li₂O', 200], 'Na O': ['Sodium oxides, mainly Na₂O₂', 100], 'Al O': ['Aluminium oxide, Al₂O₃', 700], 'Cu O': ['Black copper oxide, CuO', 400], 'Fe O': ['Iron oxide, Fe₃O₄', 700], 'H N': ['Ammonia, NH₃ (also needs pressure and an iron catalyst)', 400], 'Cl H': ['Hydrogen chloride, HCl (needs light or a flame)', 250], 'Cl Mg': ['Magnesium chloride, MgCl₂', 400], 'Ca Cl': ['Calcium chloride, CaCl₂', 300], 'Cl Fe': ['Iron(III) chloride, FeCl₃', 300], 'Cu S': ['Copper sulfide', 400], 'Mg N': ['Magnesium nitride, Mg₃N₂', 600] };
+  var INSOL = ['Ag Cl', 'Ag Br', 'Ag I', 'Ag CO₃', 'Ba SO₄', 'Ba CO₃', 'Ca CO₃', 'Ca F', 'Mg CO₃', 'Mg OH', 'Mg F', 'Cu CO₃', 'Cu OH', 'Cu S', 'Fe CO₃', 'Fe OH', 'Fe S', 'Ag S', 'Al OH'];
+  var PT = { H: [-259, -253], He: [-272, -269], Li: [181, 1342], Be: [1287, 2470], B: [2076, 3927], C: [3640, 3642], N: [-210, -196], O: [-219, -183], F: [-220, -188], Ne: [-249, -246], Na: [98, 883], Mg: [650, 1090], Al: [660, 2470], Si: [1414, 3265], P: [44, 281], S: [115, 445], Cl: [-102, -34], Ar: [-189, -186], K: [63, 759], Ca: [842, 1484], Br: [-7, 59], I: [114, 184], Au: [1064, 2856], Ba: [727, 1845], Ag: [962, 2162], Hg: [-39, 357], Mn: [1246, 2061], Cr: [1907, 2671], Fe: [1538, 2862], Cu: [1085, 2562], 'Water': [0, 100], 'Ethanol (alcohol)': [-114, 78], 'Salt (NaCl)': [801, 1465] };
+  function formula(c, a) {
+    var x = Math.abs(a.q), y = c.q; if (x === y) x = y = 1;
+    function part(s, n) { return n > 1 ? (s.length > 1 && /[A-Z₀-₉].*[A-Z₀-₉]/.test(s) ? '(' + s + ')' : s) + '₀₁₂₃'[n] : s; }
+    return part(c.s, x) + part(a.s, y);
+  }
+  function react(x, y, T) {
+    var i = x.q ? x : y.q ? y : null, e = x.el ? x : y.el ? y : null;
+    if (x.q && y.q) {
+      if (x.q * y.q > 0) return ['They repel', 'Ions with the same charge push each other away. You need one positive and one negative ion.'];
+      var c = x.q > 0 ? x : y, a = x.q > 0 ? y : x, k = c.s + ' ' + a.s;
+      if (k === 'H OH') return ['Water forms', 'Neutralisation: H⁺ + OH⁻ → H₂O'];
+      if (k === 'H CO₃') return ['Fizzing: carbon dioxide', '2H⁺ + CO₃²⁻ → H₂O + CO₂'];
+      if (k === 'Ag OH') return ['Brown solid: silver oxide', 'Silver hydroxide is unstable and becomes Ag₂O.'];
+      if ((c.q === 3 && (a.s === 'CO₃' || a.s === 'S' || a.s === 'I')) || k === 'Cu I' || a.s === 'O') return ['More complex than a simple swap', 'These ions react with water or swap electrons, so you do not get the simple compound.'];
+      return INSOL.indexOf(k) > -1 ? ['Solid precipitate: ' + formula(c, a), 'The ions attract so strongly that the compound does not dissolve. Total charge is zero.'] : [formula(c, a) + ' (ions stay dissolved)', 'Opposite charges balance in this formula. In water the ions move about freely; a solid forms if the water evaporates.'];
+    }
+    if (i && e) {
+      var m = e.el[0], r = RANK.indexOf(m);
+      if (i.q < 0) {
+        var hal = ['F', 'Cl', 'Br', 'I'], h1 = hal.indexOf(m), h2 = hal.indexOf(i.s);
+        if (h1 > 0 && h2 > -1) return h1 < h2 ? ['Displacement: ' + i.s + '₂ is set free', 'A more reactive halogen takes electrons from a less reactive halide ion.'] : ['No reaction', 'The halogen is not more reactive than the ion.'];
+      } else if (r > -1 && m !== 'H') {
+        if (r < 5) return ['Reacts with the water first', m + ' is so reactive that it makes hydrogen and a hydroxide before it can displace the metal.'];
+        return r < RANK.indexOf(i.s) ? [i.s === 'H' ? 'Hydrogen bubbles; ' + m + ' dissolves' : i.s + ' metal appears; ' + m + ' dissolves', 'Displacement: ' + m + ' is higher in the reactivity series, so it gives electrons to the ' + i.n + ' and becomes an ion with charge ' + (CH[m] || 1) + '+.'] : ['No reaction', m + ' is not higher than ' + i.s + ' in the reactivity series.'];
+      }
+    } else if (e && x.el && y.el) {
+      var s = [x.el[0], y.el[0]].sort(), p = PAIR[s.join(' ')];
+      if (/He|Ne|Ar/.test(s.join(' '))) return ['No reaction', 'Noble gases have full outer shells.'];
+      if (p) return T < p[1] ? ['Nothing yet: add heat', 'The particles need more energy to react. Raise the heat to at least ' + p[1] + ' °C.'] : ['Forms ' + p[0], 'Combination reaction: two elements join into a compound. Outer electrons are shared or transferred.'];
+      if (RANK.indexOf(s[0]) > -1 && RANK.indexOf(s[1]) > -1 && s.indexOf('H') < 0) return ['No new compound', 'Two metals do not normally make a compound. Melted together they can form a mixture called an alloy.'];
+    }
+    return ['Not in this lab yet', 'This pair is not modelled here. That does not mean nothing happens in real life.'];
+  }
+  function drag(node, it, drop) {
+    var sx, sy, g, moved;
+    node.classList.add('chip');
+    node.onpointerdown = function (ev) {
+      sx = ev.clientX; sy = ev.clientY; moved = false; node.setPointerCapture(ev.pointerId);
+      node.onpointermove = function (m) {
+        if (!g && Math.abs(m.clientX - sx) + Math.abs(m.clientY - sy) > 8) { g = h('div', 'lab-ghost', it.n); document.body.appendChild(g); moved = true; }
+        if (g) { g.style.left = m.clientX + 'px'; g.style.top = m.clientY + 'px'; }
+      };
+      node.onpointerup = node.onpointercancel = function (u) {
+        node.onpointermove = null; if (!g) return; g.remove(); g = null;
+        var t = document.elementFromPoint(u.clientX, u.clientY); t = t && t.closest('[data-drop]');
+        if (t && u.type === 'pointerup') drop(it, t.getAttribute('data-drop'));
+      };
+    };
+    var tap = node.onclick; node.onclick = function () { if (!moved) tap(); moved = false; };
+    return node;
+  }
+  function mixer(sample) {
+    var box = h('section'), zone = h('div', 'lab-mix'), res = h('div', 'lab-out'), held = [], T = 25, cur = null;
+    box.appendChild(h('h3', null, 'Mixing beaker')); zone.setAttribute('data-drop', 'mix'); box.appendChild(zone);
+    var lab = h('label', 'lab-heat'), sl = h('input'), read = h('strong'), cv = h('canvas');
+    sl.type = 'range'; sl.min = -273; sl.max = 4000; sl.value = 25; cv.width = 320; cv.height = 170;
+    lab.appendChild(h('span', null, 'Heat control ')); lab.appendChild(read); lab.appendChild(sl);
+    function show() {
+      zone.textContent = held.length ? held.map(function (i) { return i.n; }).join('  +  ') : 'Drag two elements or ions here';
+      res.textContent = '';
+      if (held.length === 2) { var r = react(held[0], held[1], T); res.appendChild(h('h3', null, r[0])); res.appendChild(why(r[1])); res.appendChild(h('small', null, SAFE)); }
+      zone.className = 'lab-mix' + (held.length === 2 && /Forms|Solid|Fizz|bubbles|appears|Water|Displace|solid/.test(res.firstChild.textContent) ? ' go' : '');
+    }
+    function state() {
+      var p = cur && PT[cur.el ? cur.el[0] : cur.n];
+      return !p ? null : T < p[0] ? 'solid' : T < p[1] ? 'liquid' : 'gas';
+    }
+    function temp() { T = +sl.value; var s = state(); read.textContent = T + ' °C' + (cur ? ', ' + cur.n + (s ? ' is a ' + s : ' (particle motion only)') : ''); }
+    sl.oninput = function () { temp(); show(); };
+    box.appendChild(b('Empty beaker', function () { held = []; show(); }));
+    [res, lab, cv, h('small', null, 'Particle model, not to scale. Hotter particles move faster. Very high temperatures go beyond a real Bunsen burner.')].forEach(function (n) { box.appendChild(n); });
+    var ps = [], c = cv.getContext('2d');
+    for (var k = 0; k < 40; k++) ps.push({ x: 90 + (k % 8) * 20, y: 90 + Math.floor(k / 8) * 18, hx: 90 + (k % 8) * 20, hy: 90 + Math.floor(k / 8) * 18, a: k * 2.4 });
+    (function tick() {
+      if (!cv.isConnected) return;
+      var s = state() || 'gas', v = Math.sqrt((T + 273) / 298), col = cur && cur.c || '#4a8cff';
+      c.clearRect(0, 0, 320, 170);
+      ps.forEach(function (p) {
+        if (s === 'solid') { p.x = p.hx + (Math.random() - .5) * v * 3; p.y = p.hy + (Math.random() - .5) * v * 3; }
+        else {
+          p.a += (Math.random() - .5) * .4; p.x += Math.cos(p.a) * v; p.y += Math.sin(p.a) * v;
+          var top = s === 'liquid' ? 95 : 7;
+          if (p.x < 7 || p.x > 313) { p.a = 3.1416 - p.a; p.x = Math.max(7, Math.min(313, p.x)); }
+          if (p.y < top || p.y > 163) { p.a = -p.a; p.y = Math.max(top, Math.min(163, p.y)); }
+        }
+        c.beginPath(); c.arc(p.x, p.y, 7, 0, 6.3); c.fillStyle = col; c.fill(); c.strokeStyle = '#555'; c.stroke();
+      });
+      requestAnimationFrame(tick);
+    })();
+    show(); temp();
+    return { el: box, watch: function (it) { cur = it; temp(); }, add: function (it) { if (!it.el && !it.q) { res.textContent = 'The mixing beaker takes elements and ions only.'; return; } if (held.length > 1) held = []; held.push(it); if (it.el) cur = it; temp(); show(); } };
+  }
+
   window.SSLabs = { mount: function (root) {
     var grade = 0, cur = null, done = {}, day, key;
     root.lang = 'en'; root.dir = 'ltr'; root.className += ' lab';
@@ -104,8 +208,15 @@
       out.setAttribute('aria-live', 'polite');
       bench.innerHTML = '<div><i class="flame"></i><i class="burner"></i>Bunsen burner</div><div><i class="sample"></i><span>Empty desk</span></div><div><i class="flame"></i><i class="burner"></i>Bunsen burner</div><div><i class="sink"></i>Sink</div><div><i class="bath"></i>Water bath</div>';
       var sample = bench.querySelector('.sample'), label = sample.nextSibling;
+      var mix = mixer(sample);
+      ['heat', 'desk', 'heat', 'water', 'bath'].forEach(function (z, i) { bench.children[i].setAttribute('data-drop', z); });
+      function drop(it, z) {
+        if (z === 'mix' || it.q) return mix.add(it);
+        pick(it); if (z !== 'desk') { if (it.a[z]) run(z); else out.textContent = 'There is no test for ' + it.n + ' at that station yet.'; }
+      }
       function pick(it) {
-        cur = it; sample.style.background = it.c; label.textContent = it.n; bench.className = 'lab-bench'; out.textContent = ''; acts.textContent = '';
+        cur = it; mix.watch(it); sample.style.background = it.c; label.textContent = it.n; bench.className = 'lab-bench'; out.textContent = ''; acts.textContent = '';
+        if (it.el) acts.appendChild(b('Add to mixing beaker', function () { mix.add(it); }, ''));
         Object.keys(ACT).forEach(function (k) {
           var ok = it.a[k] || (k === 'ind' && it.p != null) || (k === 'scope' && it.el);
           if (ok) acts.appendChild(b(ACT[k], function () { run(k); }));
@@ -139,13 +250,15 @@
       function group(title, kids) { var d = h('details'); d.appendChild(h('summary', null, title)); kids.forEach(function (k) { d.appendChild(k); }); shelf.appendChild(d); }
       shelf.appendChild(h('h3', null, 'Chemicals'));
       ['Elements', 'Compounds', 'Mixtures', 'Acids and bases'].forEach(function (g) {
-        group(g, ITEMS.filter(function (i) { return i.g === g; }).map(function (i) { return b(i.n, function () { pick(i); }); }));
+        group(g, ITEMS.filter(function (i) { return i.g === g; }).map(function (i) { return drag(b(i.n, function () { pick(i); }), i, drop); }));
       });
+      group('Ions', IONS.map(function (i) { return drag(b(i.n, function () { mix.add(i); }), i, drop); }));
+      shelf.firstChild.nextSibling.open = true;
       shelf.appendChild(h('h3', null, 'Equipment'));
       group('Scientific equipment', Object.keys(GEAR).map(function (n) { var w = h('div'); w.appendChild(h('strong', null, n)); w.appendChild(why(GEAR[n])); return w; }));
       var learn = h('div'); learn.appendChild(h('h3', null, 'Learn the concepts'));
       LEARN.forEach(function (s) { var f = s.split('|'); if (+f[0] <= grade) { var d = h('details'); d.appendChild(h('summary', null, 'ⓘ ' + f[1])); d.appendChild(h('p', null, f[2] + (grade >= 7 ? ' ' + f[3] : ''))); learn.appendChild(d); } });
-      [bench, h('p', null, 'Choose a chemical from the shelf, then an action.'), acts, out, shelf, learn].forEach(function (n) { main.appendChild(n); });
+      [bench, h('p', null, 'Drag a chemical from the shelf onto the burner, sink, water bath or mixing beaker. You can also tap it.'), shelf, acts, out, mix.el, learn].forEach(function (n) { main.appendChild(n); });
       grid.appendChild(side); grid.appendChild(main); root.appendChild(grid); tasks();
     }
     start();
