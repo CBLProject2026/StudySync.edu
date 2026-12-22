@@ -11,7 +11,7 @@
   var TX = {
     nav_courses: { en: 'Courses', hi: 'कोर्स', zh: '课程', ar: 'الدورات', ru: 'Курсы', ml: 'കോഴ്സുകൾ', te: 'కోర్సులు', fr: 'Cours', es: 'Cursos', id: 'Kursus' },
     co_h: { en: 'Courses' }, co_sub: { en: 'Browse the courses below or build your own.' },
-    co_tab_lib: { en: 'Library' }, co_tab_new: { en: 'Create a course' },
+    co_tab_lib: { en: 'Library' }, co_tab_new: { en: 'Create a course' }, co_tab_labs: { en: 'The Labs (Experimental)' },
     co_presets: { en: 'Featured courses' }, co_mine: { en: 'My courses' },
     co_soon: { en: 'Coming soon' }, co_empty_mine: { en: 'You have not created any courses yet.' },
     co_empty_course: { en: 'This course has no content yet.' },
@@ -102,7 +102,7 @@
   }
 
   /* ---- State ---- */
-  var root, listEl, panelLib, panelNew, tabs, playEl, mainEl;
+  var root, listEl, panelLib, panelNew, panelLabs, tabs, playEl, mainEl;
   var editing = null;      // course being edited in the builder
   var draft = [];          // builder blocks
 
@@ -420,7 +420,8 @@
   }
 
   function selectTab(n) {
-    panelLib.hidden = n !== 'lib'; panelNew.hidden = n !== 'new'; $('#coLabs', root).hidden = n !== 'labs';
+    panelLib.hidden = n !== 'lib'; panelNew.hidden = n !== 'new'; panelLabs.hidden = n !== 'labs';
+    if (n === 'labs' && !panelLabs.getAttribute('data-m') && window.SSLabs) { panelLabs.setAttribute('data-m', '1'); window.SSLabs.mount(panelLabs); }
     SS.$$('.tab', tabs).forEach(function (b) { b.setAttribute('aria-selected', b.getAttribute('data-t') === n ? 'true' : 'false'); });
   }
 
@@ -432,15 +433,13 @@
         '<div id="coMain"><div class="tabs" role="tablist" id="coTabs">' +
         '<button class="tab" role="tab" type="button" data-t="lib" aria-selected="true" data-i18n="co_tab_lib"></button>' +
         '<button class="tab" role="tab" type="button" data-t="new" aria-selected="false" data-i18n="co_tab_new"></button>' +
-        '<button class="tab" role="tab" type="button" data-t="labs" aria-selected="false">The Labs (Experimental)</button></div>' +
-        '<div class="panel" id="coLabs" hidden></div>' +
+        '<button class="tab" role="tab" type="button" data-t="labs" aria-selected="false" data-i18n="co_tab_labs"></button></div>' +
         '<div class="panel" id="coLib"><div id="coList"></div></div>' +
-        '<div class="panel" id="coNew" hidden></div></div>' +
+        '<div class="panel" id="coNew" hidden></div><div class="panel" id="coLabs" hidden></div></div>' +
         '<div id="coPlay" hidden></div></div>';
-      mainEl = $('#coMain', r); playEl = $('#coPlay', r); listEl = $('#coList', r); panelLib = $('#coLib', r); panelNew = $('#coNew', r); tabs = $('#coTabs', r);
+      mainEl = $('#coMain', r); playEl = $('#coPlay', r); listEl = $('#coList', r); panelLib = $('#coLib', r); panelNew = $('#coNew', r); panelLabs = $('#coLabs', r); tabs = $('#coTabs', r);
       SS.$$('.tab', tabs).forEach(function (b) { b.addEventListener('click', function () { if (b.getAttribute('data-t') === 'new' && !editing) { draft = []; titleI.value = ''; infoT.value = ''; renderBlocks(); } selectTab(b.getAttribute('data-t')); }); });
 
-      window.SSLabs.mount($('#coLabs', r));
       titleI = inp('', t('co_title_ph')); titleI.maxLength = 120;
       infoT = ta('', t('co_info_ph')); infoT.rows = 4;
       var form = el('div', 'tool-form');

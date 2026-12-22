@@ -352,7 +352,7 @@ a.vr-card:hover, a.vr-card:focus-visible { transform: translateY(-8px); border-c
 .lab-bench i{display:block}
 .burner{width:14px;height:44px;background:#777;border-bottom:8px solid #444}
 .flame{width:16px;height:30px;border-radius:50% 50% 45% 45%;background:#4a8cff;opacity:.3}
-.heat .flame{opacity:1;height:46px}
+.on .flame{opacity:1;height:46px}
 .sample{width:46px;height:52px;border:2px solid var(--fg);border-top:0;border-radius:0 0 10px 10px}
 .white .sample{box-shadow:0 0 40px 22px #fff;background:#fff!important}
 .sink{width:70px;height:30px;border:4px solid #8c969f;border-top:0;border-radius:0 0 14px 14px}
@@ -360,7 +360,7 @@ a.vr-card:hover, a.vr-card:focus-visible { transform: translateY(-8px); border-c
 .water .sink{background:#4aa8ee}
 .lab-bench.bath i.bath{background:#f0a35c}
 .lab-out{min-height:60px;margin:10px 0}
-.lab-atom{max-width:260px}
+.lab-atom{max-width:320px}
 .lab small{display:block;margin-top:8px}
 .lab summary{cursor:pointer;padding:5px 0;font-weight:600}
 @media(max-width:720px){.lab-grid{grid-template-columns:1fr}}
@@ -368,7 +368,7 @@ a.vr-card:hover, a.vr-card:focus-visible { transform: translateY(-8px); border-c
 .lab-ghost{position:fixed;z-index:999;transform:translate(-50%,-50%);pointer-events:none;background:var(--main);color:var(--on-main);padding:6px 14px;border-radius:999px;box-shadow:0 8px 18px #0005}
 .lab-bench{min-height:170px;background:repeating-linear-gradient(90deg,transparent 0 39px,var(--line) 39px 40px),repeating-linear-gradient(transparent 0 39px,var(--line) 39px 40px),var(--surface)}
 .lab-bench>div{padding:8px;min-width:80px;border:1px dashed var(--line);border-radius:8px;background:var(--bg)}
-.heat .flame{animation:flick .18s infinite alternate;box-shadow:0 0 18px #4a8cff}
+.on .flame{animation:flick .18s infinite alternate;box-shadow:0 0 18px #4a8cff}
 .water .sample,.bath .sample{box-shadow:inset 0 -24px #4aa8ee88}
 .lab-mix{min-height:110px;max-width:320px;display:grid;place-items:center;text-align:center;padding:12px;border:3px solid var(--fg);border-top-width:0;border-radius:0 0 40px 40px;font-weight:700}
 .lab-mix.go{animation:glow 1s 3 alternate}
@@ -376,7 +376,7 @@ a.vr-card:hover, a.vr-card:focus-visible { transform: translateY(-8px); border-c
 .lab canvas{max-width:100%;border:2px solid var(--line);border-radius:12px}
 @keyframes flick{to{transform:scale(.9,1.1)}}
 @keyframes glow{to{background:#ffd75e88;box-shadow:0 0 30px #ffb300}}
-@media(prefers-reduced-motion:reduce){.heat .flame,.lab-mix.go{animation:none}}
+@media(prefers-reduced-motion:reduce){.on .flame,.lab-mix.go{animation:none}}
 .lab-shelf{display:grid;grid-template-columns:130px minmax(0,1fr);border:2px solid var(--line);border-radius:var(--r);overflow:hidden}
 .lab-tabs{background:var(--surface-2);padding:4px}.lab-tabs .btn{display:block;width:100%;margin:4px 0;white-space:normal}
 .lab-tabs [aria-pressed=true]{background:var(--main);color:var(--on-main)}
@@ -385,3 +385,24 @@ a.vr-card:hover, a.vr-card:focus-visible { transform: translateY(-8px); border-c
 .lab .chip svg{width:22px;height:28px;vertical-align:middle;margin-inline-end:6px}
 .lab-tray{display:flex;flex-wrap:wrap;gap:10px;min-height:90px;padding:12px;margin:8px 0;border:2px dashed var(--line);border-radius:var(--r)}
 .lab-gear{display:flex;flex-direction:column;align-items:center;width:140px;text-align:center}.lab-gear>svg{width:70px;height:90px}
+.on .flame{background:var(--fl,#4a8cff);box-shadow:0 0 22px var(--fl,#4a8cff)}
+.on.yellow .flame{background:var(--fl,#ffc533);box-shadow:0 0 22px var(--fl,#ffc533)}
+.lab .held:not(:empty){order:-1;border:3px solid;border-radius:8px;padding:0 6px;background:var(--bg);color:var(--fg)}
+.lab-gear i{display:block}
+.lab-work{display:grid;grid-template-columns:270px minmax(0,1fr);gap:12px;align-items:start}
+.lab-work>.lab-shelf{order:-1;position:sticky;top:8px;grid-template-columns:100px minmax(0,1fr);background:var(--bg)}
+.lab-work .lab-pane{max-height:65vh}
+.lab [data-drop]{cursor:pointer}
+@media(max-width:960px){.lab-work{display:block}.lab-work>.lab-shelf{display:grid;top:auto;bottom:0;z-index:20}.lab-work .lab-pane,.lab-work .lab-tabs{max-height:30vh;overflow:auto}}
+
+/* Save slots for Flashcards, Syllabus and Exam */
+.sv-wrap{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:1.2rem;align-items:start}
+.sv-side{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:.8rem;display:grid;gap:.6rem;position:sticky;top:.6rem}
+.sv-head{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.sv-list{list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.sv-slot{border:1px solid var(--line);border-radius:10px;padding:.5rem .6rem;display:grid;gap:.2rem;background:var(--bg)}
+.sv-slot.empty{border-style:dashed;color:var(--muted);font-size:.85rem}
+.sv-name{font-weight:700;overflow-wrap:anywhere;font-size:.9rem}
+.sv-date{color:var(--muted)}
+.sv-btns{display:flex;gap:.4rem;flex-wrap:wrap}
+@media(max-width:860px){.sv-wrap{grid-template-columns:1fr}.sv-side{position:static}}

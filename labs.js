@@ -62,6 +62,35 @@
     C('Sand and iron filings', 'Mixtures', '#9b8a70', null, { magnet: ['Iron jumps to the magnet', 'Iron is magnetic; sand is not.'] }),
     C('Oil and water', 'Mixtures', '#e8c94f', null, { funnel: ['Two layers run off separately', 'They do not mix, and oil is less dense so it floats.'] }),
     C('Black ink', 'Mixtures', '#22222a', null, { chroma: ['Separate colour bands', 'Chromatography: dyes travel up the paper at different speeds.'] }));
+
+  /* ---- More compounds ---- */
+  function SOLN(w) { return ['Dissolves', w || 'Water pulls the ions or molecules apart and they spread through the liquid. It is now a solution.']; }
+  var DOES = ['Does not dissolve', 'The particles hold on to each other more strongly than they are attracted to water, so the solid settles at the bottom. You could separate it by filtering.'];
+  ITEMS.push(
+    C('Carbon dioxide', 'Compounds', '#e6eef0', null, { water: ['Dissolves a little; a weak acid forms', 'CO₂ + H₂O ⇌ H₂CO₃ (carbonic acid). This is why fizzy drinks are slightly acidic.'] }),
+    C('Hydrogen peroxide', 'Compounds', '#e9f4ff', 7, { heat: ['Bubbles of oxygen', 'Decomposition: 2H₂O₂ → 2H₂O + O₂. A catalyst such as manganese dioxide makes it far faster.'] }),
+    C('Magnesium oxide', 'Compounds', '#f6f6f2', 9, { heat: ['No change', 'It already contains oxygen and is extremely stable. It melts at about 2800 °C.'], water: DOES }),
+    C('Copper oxide', 'Compounds', '#26262b', null, { heat: ['No change', 'Copper oxide is already fully oxidised, so heating in a Bunsen flame changes nothing.'], water: DOES }),
+    C('Calcium oxide (quicklime)', 'Compounds', '#f3f3ee', 12, { water: ['Fizzes and gets very hot', 'CaO + H₂O → Ca(OH)₂. Exothermic: it releases heat and makes limewater. Never touch it.'] }),
+    C('Silver nitrate', 'Compounds', '#f2f2f2', 6, { water: SOLN(), heat: ['Teacher demonstration only', 'It breaks down into silver and brown, toxic nitrogen dioxide gas. It also stains skin black.'] }),
+    C('Barium chloride', 'Compounds', '#f4f4f4', 7, { water: SOLN(), heat: ['Apple-green flame', 'Barium electrons absorb energy, jump up and fall back, releasing green light. Barium compounds are poisonous: adults only.'] }),
+    C('Potassium chloride', 'Compounds', '#f4f4f4', 7, { water: SOLN(), heat: ['Lilac flame', 'Excited potassium electrons release lilac light.'] }),
+    C('Potassium bromide', 'Compounds', '#f4f4f4', 7, { water: SOLN(), heat: ['Lilac flame', 'The potassium gives the colour.'] }),
+    C('Potassium iodide', 'Compounds', '#f4f4f4', 7, { water: SOLN(), heat: ['Lilac flame', 'The potassium gives the colour.'] }),
+    C('Calcium chloride', 'Compounds', '#f1f1ee', 7, { water: SOLN('It dissolves and warms the water slightly.'), heat: ['Brick-red flame', 'Excited calcium electrons release red light.'] }),
+    C('Iron sulfate', 'Compounds', '#b8dca0', 4, { water: SOLN('It dissolves to give a pale green solution.'), heat: ['Loses its water and turns pale', 'The water of crystallisation is driven off first. Stronger heating makes harmful sulfur gases, so stop there.'] }),
+    C('Magnesium sulfate', 'Compounds', '#f5f5f5', 7, { water: SOLN(), heat: ['Loses its water', 'Epsom salt contains water of crystallisation that heat drives off.'] }),
+    C('Sodium carbonate', 'Compounds', '#f8f8f8', 11, { water: SOLN('It dissolves and the solution is alkaline.'), acid: ['Fizzes', 'Na₂CO₃ + 2HCl → 2NaCl + H₂O + CO₂'] }),
+    C('Manganese dioxide', 'Compounds', '#25222a', null, { water: DOES }),
+    C('Sand (silicon dioxide)', 'Compounds', '#d9bf86', null, { water: DOES, heat: ['No change', 'Silicon dioxide has a giant network of strong bonds and melts at about 1700 °C.'] }),
+    C('Starch solution', 'Compounds', '#f6f4ea', 7, {}),
+    C('Dilute sulfuric acid', 'Acids and bases', '#eef6ee', 1),
+    C('Dilute nitric acid', 'Acids and bases', '#eef6ee', 1),
+    C('Lemon juice', 'Acids and bases', '#fbf3b8', 2),
+    C('Limewater', 'Acids and bases', '#eef3f2', 12),
+    C('Potassium hydroxide solution', 'Acids and bases', '#eef0fb', 14));
+  ITEMS.forEach(function (i) { if (i.n === 'Silver nitrate') i.warn = true; });
+
   var ACT = { heat: '🔥 Bunsen burner', water: '🚰 Sink: add water', bath: '♨ Water bath', acid: 'Add dilute acid', cuso4: 'Add copper sulfate', ind: 'Universal indicator', scope: '🔬 Special microscope', filter: 'Filter', evap: 'Evaporate', distil: 'Distil', funnel: 'Separating funnel', magnet: 'Magnet', chroma: 'Chromatography' };
   var GEAR = { 'Beaker': 'Holds and mixes liquids.', 'Test tube': 'For small reactions.', 'Conical flask': 'Swirl without spilling.', 'Measuring cylinder': 'Measures liquid volume; read at eye level.', 'Bunsen burner': 'Open the air hole for a hot blue flame; close it for a visible yellow safety flame.', 'Tripod and gauze': 'Support a container and spread the heat.', 'Tongs': 'Hold hot things.', 'Safety goggles': 'Always protect your eyes.', 'Thermometer': 'Measures temperature.', 'Dropper': 'Adds liquid drop by drop.', 'Filter funnel': 'Used with filter paper.', 'Evaporating dish': 'Holds a solution while water evaporates.', 'Liebig condenser': 'Cools vapour during distillation.', 'Separating funnel': 'Separates liquids that do not mix.', 'Water bath': 'Gentle, even heating.', 'Sink': 'Rinsing and washing hands.', 'Microscope': 'Magnifies. Real atoms need special instruments such as a scanning tunnelling microscope.' };
   /* from grade|title|explanation|extra for grades 7-8 */
@@ -71,9 +100,11 @@
     '5|Separation techniques|Filtration, evaporation, distillation, magnets, separating funnel and chromatography each use a difference in properties.|Choose by solubility, boiling point, magnetism or density.',
     '6|Types of reactions|Combination: A + B → AB. Decomposition: AB → A + B. Displacement: a stronger metal takes a weaker one’s place.|Also double displacement (partners swap), neutralisation and combustion.',
     '7|Reactivity series|Most to least: K, Na, Li, Ba, Ca, Mg, Al, Mn, Cr, Fe, (H), Cu, Hg, Ag, Au.|A metal displaces those below it from their compounds. Only metals above H release hydrogen from dilute acid.',
+    '7|Precipitation|When two clear solutions are mixed and an insoluble solid appears, that solid is a precipitate. The ions swap partners (double displacement). Silver nitrate + salt water gives a white precipitate of silver chloride.|Solubility rules: all nitrates dissolve; most chlorides do (not silver chloride); most carbonates and hydroxides do not.',
+    '6|Redox: gaining and losing oxygen|When a substance gains oxygen it is oxidised. When it loses oxygen it is reduced. In CuO + H₂ → Cu + H₂O, copper oxide is reduced and hydrogen is oxidised.|Oxidation and reduction always happen together (redox). Reduction can also be gaining electrons.',
     '5|Atoms|Everything is made of atoms: protons and neutrons in the nucleus, electrons around it.|Atomic number = protons. Mass number = protons + neutrons. Outer electrons decide reactivity.'];
   /* from grade|item|action */
-  var EXP = ['5|Sand and water|filter', '5|Salt water|evap', '5|Sand and iron filings|magnet', '5|Black ink|chroma', '5|Vinegar|ind', '5|Oil and water|funnel', '6|Magnesium (Mg)|heat', '6|Copper sulfate|heat', '6|Baking soda|acid', '6|Ethanol (alcohol)|bath', '7|Iron (Fe)|cuso4', '7|Sodium hydroxide solution|acid', '7|Magnesium (Mg)|acid', '7|Lithium (Li)|heat', '8|Calcium carbonate|heat', '8|Sodium hydroxide solution|cuso4', '8|Copper (Cu)|acid', '8|Potassium (K)|water'];
+  var EXP = ['5|Sand and water|filter', '5|Salt water|evap', '5|Sand and iron filings|magnet', '5|Black ink|chroma', '5|Vinegar|ind', '5|Oil and water|funnel', '6|Magnesium (Mg)|heat', '6|Copper sulfate|heat', '6|Baking soda|acid', '6|Ethanol (alcohol)|bath', '7|Iron (Fe)|cuso4', '7|Sodium hydroxide solution|acid', '7|Magnesium (Mg)|acid', '7|Lithium (Li)|heat', '8|Calcium carbonate|heat', '8|Sodium hydroxide solution|cuso4', '8|Copper (Cu)|acid', '8|Potassium (K)|water', '5|Water|scope', '6|Carbon dioxide|scope', '7|Salt (NaCl)|scope', '8|Calcium carbonate|scope', '6|Lemon juice|ind', '7|Limewater|ind', '6|Potassium iodide|heat', '7|Calcium chloride|heat', '8|Barium chloride|heat', '8|Hydrogen peroxide|heat', '7|Sodium carbonate|acid', '6|Calcium oxide (quicklime)|water', '5|Sand (silicon dioxide)|water', '8|Copper sulfate|water'];
 
   function h(tag, cls, txt) { var n = document.createElement(tag); if (cls) n.className = cls; if (txt != null) n.textContent = txt; return n; }
   function b(txt, fn, cls) { var n = h('button', 'btn sm ' + (cls || 'ghost'), txt); n.type = 'button'; n.onclick = fn; return n; }
@@ -93,6 +124,26 @@
   var CH = { K: 1, Na: 1, Li: 1, Ba: 2, Ca: 2, Mg: 2, Al: 3, Mn: 2, Cr: 3, Fe: 2, Cu: 2 };
   /* pair: product, minimum °C, type */
   var PAIR = { 'H O': ['Water, H₂O (needs a flame or spark)', 500], 'Cl Na': ['Sodium chloride, NaCl', 100], 'Cl K': ['Potassium chloride, KCl', 25], 'Mg O': ['Magnesium oxide, MgO, with white light', 500], 'C O': ['Carbon dioxide, CO₂', 700], 'O S': ['Sulfur dioxide, SO₂', 250], 'Fe S': ['Iron sulfide, FeS', 500], 'Ca O': ['Calcium oxide, CaO', 400], 'Li O': ['Lithium oxide, Li₂O', 200], 'Na O': ['Sodium oxides, mainly Na₂O₂', 100], 'Al O': ['Aluminium oxide, Al₂O₃', 700], 'Cu O': ['Black copper oxide, CuO', 400], 'Fe O': ['Iron oxide, Fe₃O₄', 700], 'H N': ['Ammonia, NH₃ (also needs pressure and an iron catalyst)', 400], 'Cl H': ['Hydrogen chloride, HCl (needs light or a flame)', 250], 'Cl Mg': ['Magnesium chloride, MgCl₂', 400], 'Ca Cl': ['Calcium chloride, CaCl₂', 300], 'Cl Fe': ['Iron(III) chloride, FeCl₃', 300], 'Cu S': ['Copper sulfide', 400], 'Mg N': ['Magnesium nitride, Mg₃N₂', 600] };
+  ('K O|Potassium superoxide, KO₂|100,Ba O|Barium oxide, BaO|500,Mn O|Manganese oxide, Mn₃O₄|700,Cr O|Chromium oxide, Cr₂O₃|800,Si O|Silicon dioxide, SiO₂|900,P O|Phosphorus oxide, P₄O₁₀|50,B O|Boron oxide, B₂O₃|700,Be O|Beryllium oxide, BeO|900,' +
+  'Ag S|Silver sulfide, Ag₂S|25,Na S|Sodium sulfide, Na₂S|130,K S|Potassium sulfide, K₂S|100,Mg S|Magnesium sulfide, MgS|600,Ca S|Calcium sulfide, CaS|500,Al S|Aluminium sulfide, Al₂S₃|700,Hg S|Mercury sulfide, HgS|25,H S|Hydrogen sulfide, H₂S|300,' +
+  'Li Cl|Lithium chloride, LiCl|200,Al Cl|Aluminium chloride, AlCl₃|200,Ba Cl|Barium chloride, BaCl₂|300,Mn Cl|Manganese chloride, MnCl₂|400,Cr Cl|Chromium chloride, CrCl₃|600,P Cl|Phosphorus chloride, PCl₃|25,Cu Cl|Copper chloride, CuCl₂|300,Ag Cl|Silver chloride, AgCl|150,Au Cl|Gold chloride, AuCl₃|200,' +
+  'Br Na|Sodium bromide, NaBr|100,Br K|Potassium bromide, KBr|25,Br Mg|Magnesium bromide, MgBr₂|300,Br Ca|Calcium bromide, CaBr₂|300,Br Al|Aluminium bromide, AlBr₃|25,Br Fe|Iron(III) bromide, FeBr₃|200,Br H|Hydrogen bromide, HBr|300,' +
+  'I Na|Sodium iodide, NaI|100,I K|Potassium iodide, KI|100,I Mg|Magnesium iodide, MgI₂|300,I Al|Aluminium iodide, AlI₃|25,I Fe|Iron(II) iodide, FeI₂|400,I H|Hydrogen iodide, HI (reversible)|400,' +
+  'F H|Hydrogen fluoride, HF|25,F Na|Sodium fluoride, NaF|25,F Ca|Calcium fluoride, CaF₂|25,C H|Methane, CH₄ (needs a nickel catalyst)|500,Li N|Lithium nitride, Li₃N|25,Ca N|Calcium nitride, Ca₃N₂|400,C Si|Silicon carbide, SiC|1600,C Fe|Iron carbide, Fe₃C|1000').split(/,(?=[A-Z][a-z]? [A-Z])/).forEach(function (r) {
+    var f = r.split('|'); PAIR[f[0].split(' ').sort().join(' ')] = [f[1], +f[2]];
+  });
+  var FLAME = { Li: '#e0223c', Na: '#ffb000', K: '#b57bee', Ca: '#d9582b', Ba: '#8fd14f', Cu: '#1fc7a5', B: '#3fd45a', Mg: '#fff', S: '#3b5bff', Fe: '#ff8c1a', C: '#ff7a1a', 'Salt (NaCl)': '#ffb000', 'Barium chloride': '#8fd14f', 'Potassium chloride': '#b57bee', 'Potassium bromide': '#b57bee', 'Potassium iodide': '#b57bee', 'Calcium chloride': '#d9582b', 'Copper sulfate': '#1fc7a5' };
+  var USE = { 'Filter funnel': 'filter', 'Evaporating dish': 'evap', 'Liebig condenser': 'distil', 'Separating funnel': 'funnel', 'Water bath': 'bath', 'Sink': 'water', 'Microscope': 'scope' };
+  function burner(cell) {
+    cell.appendChild(h('span', 'held'));
+    var on = b('Light', function () { var lit = cell.classList.toggle('on'); on.textContent = lit ? 'Turn off' : 'Light'; if (!lit) cell.querySelector('.held').textContent = ''; });
+    cell.appendChild(on); cell.appendChild(b('Air hole', function () { cell.classList.toggle('yellow'); }));
+    cell.hold = function (it) {
+      var x = cell.querySelector('.held'), key = it.el ? it.el[0] : it.n; x.textContent = it.n; x.style.borderColor = it.c;
+      var blocked = it.el && it.el[6][0] === '!' || it.n.indexOf('Ethanol') === 0 || it.warn;
+      if (!blocked && FLAME[key]) cell.style.setProperty('--fl', FLAME[key]); else cell.style.removeProperty('--fl');
+    };
+  }
   var INSOL = ['Ag Cl', 'Ag Br', 'Ag I', 'Ag CO₃', 'Ba SO₄', 'Ba CO₃', 'Ca CO₃', 'Ca F', 'Mg CO₃', 'Mg OH', 'Mg F', 'Cu CO₃', 'Cu OH', 'Cu S', 'Fe CO₃', 'Fe OH', 'Fe S', 'Ag S', 'Al OH'];
   var PT = { H: [-259, -253], He: [-272, -269], Li: [181, 1342], Be: [1287, 2470], B: [2076, 3927], C: [3640, 3642], N: [-210, -196], O: [-219, -183], F: [-220, -188], Ne: [-249, -246], Na: [98, 883], Mg: [650, 1090], Al: [660, 2470], Si: [1414, 3265], P: [44, 281], S: [115, 445], Cl: [-102, -34], Ar: [-189, -186], K: [63, 759], Ca: [842, 1484], Br: [-7, 59], I: [114, 184], Au: [1064, 2856], Ba: [727, 1845], Ag: [962, 2162], Hg: [-39, 357], Mn: [1246, 2061], Cr: [1907, 2671], Fe: [1538, 2862], Cu: [1085, 2562], 'Water': [0, 100], 'Ethanol (alcohol)': [-114, 78], 'Salt (NaCl)': [801, 1465] };
   function formula(c, a) {
@@ -101,6 +152,7 @@
     return part(c.s, x) + part(a.s, y);
   }
   function react(x, y, T) {
+    if (!x.q && !y.q && (!x.el || !y.el)) return cmpReact(x, y, T);
     var i = x.q ? x : y.q ? y : null, e = x.el ? x : y.el ? y : null;
     if (x.q && y.q) {
       if (x.q * y.q > 0) return ['They repel', 'Ions with the same charge push each other away. You need one positive and one negative ion.'];
@@ -135,17 +187,227 @@
       sx = ev.clientX; sy = ev.clientY; moved = false; node.setPointerCapture(ev.pointerId);
       node.onpointermove = function (m) {
         if (!g && Math.abs(m.clientX - sx) + Math.abs(m.clientY - sy) > 8) { g = h('div', 'lab-ghost', it.n); document.body.appendChild(g); moved = true; }
-        if (g) { g.style.left = m.clientX + 'px'; g.style.top = m.clientY + 'px'; }
+        if (g) { var dy = m.clientY < 60 ? -18 : m.clientY > innerHeight - 60 ? 18 : 0; if (dy) window.scrollBy({ top: dy, behavior: 'instant' }); g.style.left = m.clientX + 'px'; g.style.top = m.clientY + 'px'; }
       };
       node.onpointerup = node.onpointercancel = function (u) {
         node.onpointermove = null; if (!g) return; g.remove(); g = null;
         var t = document.elementFromPoint(u.clientX, u.clientY); t = t && t.closest('[data-drop]');
-        if (t && u.type === 'pointerup') drop(it, t.getAttribute('data-drop'));
+        if (t && u.type === 'pointerup') drop(it, t.getAttribute('data-drop'), t);
       };
     };
     var tap = node.onclick; node.onclick = function () { if (!moved) tap(); moved = false; };
     return node;
   }
+
+  /* ---- Compounds in the mixing beaker, and the microscope for compounds ---- */
+  var BY = {}; ITEMS.forEach(function (i) { BY[i.n] = i; if (i.el) BY[i.el[0]] = i; });
+  BY['Baking soda'].a.water = SOLN(); BY['Calcium carbonate'].a.water = DOES; BY['Sugar'].a.water = SOLN('Sugar is made of molecules. Water molecules fit between them and pull them apart. It is a solution.');
+  var ELS = {}, ELN = {}; E.forEach(function (s) { var f = s.split('|'); ELS[f[0]] = 1; ELN[f[0]] = f[1].toLowerCase(); });
+  var EXPAND = { 'Salt water': ['Water', 'Salt (NaCl)'], 'Sand and water': ['Sand (silicon dioxide)', 'Water'], 'Sand and iron filings': ['Sand (silicon dioxide)', 'Fe'] };
+  function comps(i) { return i.el ? [i.el[0]] : (EXPAND[i.n] || [i.n]); }
+  var ACID = ['Dilute hydrochloric acid', 'Dilute sulfuric acid', 'Dilute nitric acid', 'Vinegar', 'Lemon juice'], WEAK = ['Vinegar', 'Lemon juice'];
+  var ANION = { 'Dilute hydrochloric acid': 'chloride', 'Dilute sulfuric acid': 'sulfate', 'Dilute nitric acid': 'nitrate', 'Vinegar': 'ethanoate', 'Lemon juice': 'citrate' };
+  var CAT = { 'Sodium hydroxide solution': 'sodium', 'Potassium hydroxide solution': 'potassium', 'Limewater': 'calcium', 'Ammonia solution': 'ammonium' };
+  var CARB = { 'Calcium carbonate': 'calcium', 'Baking soda': 'sodium', 'Sodium carbonate': 'sodium' };
+  var OXID = { 'Magnesium oxide': 'magnesium', 'Copper oxide': 'copper', 'Calcium oxide (quicklime)': 'calcium' };
+  var SOLU = ['Salt (NaCl)', 'Sugar', 'Baking soda', 'Copper sulfate', 'Silver nitrate', 'Barium chloride', 'Potassium chloride', 'Potassium bromide', 'Potassium iodide', 'Calcium chloride', 'Iron sulfate', 'Magnesium sulfate', 'Sodium carbonate'];
+  var INSO = ['Calcium carbonate', 'Magnesium oxide', 'Copper oxide', 'Manganese dioxide', 'Sand (silicon dioxide)'];
+  var SCOL = { 'Copper sulfate': '#3aa0e8', 'Iron sulfate': '#bfe3ae' };
+  var SALTC = { Fe: '#bfe3ae', Mg: '#eef6ff', Al: '#eef6ff', Cu: '#3aa0e8', Ca: '#eef6ff', Mn: '#f6e4e8', Cr: '#7aa7e0' };
+  var CATN = { 'Copper sulfate': 'Cu', 'Silver nitrate': 'Ag', 'Iron sulfate': 'Fe', 'Magnesium sulfate': 'Mg' };
+  var R = {};
+  function ad(a, b, t, w, c, m) { [].concat(a).forEach(function (x) { [].concat(b).forEach(function (y) { R[[x, y].sort().join('|')] = [t, w, c, m]; }); }); }
+  ad('Silver nitrate', ['Salt (NaCl)', 'Potassium chloride', 'Barium chloride', 'Calcium chloride', 'Dilute hydrochloric acid'], 'White precipitate: silver chloride', 'Precipitation: the swapped partners form an insoluble solid. Ag⁺ + Cl⁻ → AgCl↓. This is the standard test for chlorides.', '#f7f7f7');
+  ad('Silver nitrate', 'Potassium bromide', 'Cream precipitate: silver bromide', 'Ag⁺ + Br⁻ → AgBr↓. A cream solid shows bromide ions.', '#f3ecc4');
+  ad('Silver nitrate', 'Potassium iodide', 'Yellow precipitate: silver iodide', 'Ag⁺ + I⁻ → AgI↓. A yellow solid shows iodide ions.', '#f2e052');
+  ad('Silver nitrate', ['Sodium hydroxide solution', 'Potassium hydroxide solution'], 'Brown solid: silver oxide', 'Silver hydroxide is unstable and quickly becomes brown silver oxide, Ag₂O.', '#8a5a2b');
+  ad('Barium chloride', ['Copper sulfate', 'Magnesium sulfate', 'Iron sulfate', 'Dilute sulfuric acid'], 'White precipitate: barium sulfate', 'Ba²⁺ + SO₄²⁻ → BaSO₄↓. This is the standard test for sulfates. Barium compounds are poisonous: adults only.', '#f1f4f5');
+  ad('Barium chloride', 'Sodium carbonate', 'White precipitate: barium carbonate', 'Ba²⁺ + CO₃²⁻ → BaCO₃↓', '#f7f7f7');
+  ad('Copper sulfate', ['Sodium hydroxide solution', 'Potassium hydroxide solution', 'Limewater'], 'Blue precipitate: copper hydroxide', 'Cu²⁺ + 2OH⁻ → Cu(OH)₂↓. A bright blue solid forms.', '#4a86e8');
+  ad('Copper sulfate', 'Ammonia solution', 'Pale blue solid, then deep blue solution', 'Ammonia first makes Cu(OH)₂, then dissolves it into a deep blue complex ion. Colours help identify metal ions.', '#1c4fc4');
+  ad('Copper sulfate', 'Sodium carbonate', 'Blue-green precipitate: copper carbonate', 'Cu²⁺ + CO₃²⁻ → CuCO₃↓', '#4fa77e');
+  ad('Iron sulfate', ['Sodium hydroxide solution', 'Potassium hydroxide solution'], 'Green precipitate: iron(II) hydroxide', 'Fe²⁺ + 2OH⁻ → Fe(OH)₂↓. It slowly turns orange-brown in air as iron(III) forms.', '#7aa86a');
+  ad('Iron sulfate', 'Sodium carbonate', 'Grey-green precipitate: iron(II) carbonate', 'Fe²⁺ + CO₃²⁻ → FeCO₃↓', '#8aa07a');
+  ad('Magnesium sulfate', ['Sodium hydroxide solution', 'Potassium hydroxide solution'], 'White precipitate: magnesium hydroxide', 'Mg²⁺ + 2OH⁻ → Mg(OH)₂↓', '#f7f7f7');
+  ad('Magnesium sulfate', 'Sodium carbonate', 'White precipitate: magnesium carbonate', 'Mg²⁺ + CO₃²⁻ → MgCO₃↓', '#f7f7f7');
+  ad('Calcium chloride', 'Sodium carbonate', 'White precipitate: calcium carbonate (chalk)', 'Ca²⁺ + CO₃²⁻ → CaCO₃↓. This is how limescale and chalk form.', '#f7f7f7');
+  ad('Carbon dioxide', 'Limewater', 'Turns milky: calcium carbonate', 'Ca(OH)₂ + CO₂ → CaCO₃↓ + H₂O. Tiny solid particles make the clear liquid cloudy. This is the standard test for carbon dioxide.', '#f1f1ec');
+  ad('Carbon dioxide', ['Sodium hydroxide solution', 'Potassium hydroxide solution'], 'Absorbed: a carbonate forms (no visible change)', 'CO₂ + 2NaOH → Na₂CO₃ + H₂O. An acidic gas reacts with an alkali.', '#eef0fb');
+  ad('Carbon dioxide', 'Water', 'Dissolves a little; a weak acid forms', 'CO₂ + H₂O ⇌ H₂CO₃ (carbonic acid).', '#e6f1f8');
+  ad('Hydrogen peroxide', 'Manganese dioxide', 'Rapid bubbles of oxygen', 'Manganese dioxide is a catalyst: it speeds the reaction up and is not used up. 2H₂O₂ → 2H₂O + O₂. Test the gas with a glowing splint.', '#e9f4ff');
+  ad('Hydrogen peroxide', 'Potassium iodide', 'Brown colour and rapid bubbles', 'Iodide ions catalyse the breakdown of hydrogen peroxide into oxygen, and some iodine (brown) also forms.', '#b4621b');
+  ad('Hydrogen peroxide', 'Water', 'Mixes completely', 'Hydrogen peroxide is a molecule much like water and the two mix freely.', '#e9f4ff');
+  ad('Calcium oxide (quicklime)', 'Water', 'Fizzes and gets very hot', 'CaO + H₂O → Ca(OH)₂. An exothermic reaction that makes limewater. Never touch quicklime.', '#eef3f2');
+  ad('Ethanol (alcohol)', 'Water', 'Mixes completely', 'Ethanol and water are miscible: their molecules attract each other, so they never separate into layers.', '#e8f0f6');
+  ad('Ethanol (alcohol)', 'O', 'Burns: carbon dioxide and water', 'Combustion: C₂H₅OH + 3O₂ → 2CO₂ + 3H₂O. Ethanol burns with a pale blue flame. Never heat ethanol directly over a flame.', '#eef3f6', 300);
+  ad('H', 'Copper oxide', 'Black powder turns pink-brown: copper', 'Reduction: CuO + H₂ → Cu + H₂O. Hydrogen takes the oxygen from copper oxide (oxygen is removed = reduction).', '#c4713d', 300);
+  ad('C', 'Copper oxide', 'Copper forms and carbon dioxide is released', 'Carbon is more reactive than copper, so it takes the oxygen: 2CuO + C → 2Cu + CO₂', '#c4713d', 500);
+  ad('Mg', 'Copper oxide', 'Violent: copper and magnesium oxide form', 'Magnesium is more reactive than copper, so it takes the oxygen: Mg + CuO → MgO + Cu. The reaction gives out a lot of heat and light.', '#c4713d', 300);
+  ad('Fe', 'Copper oxide', 'Copper forms; iron oxide forms', 'Iron is more reactive than copper, so it takes the oxygen from it. This is a displacement reaction.', '#c4713d', 400);
+  ad('Mg', 'Carbon dioxide', 'Burns on in CO₂: white ash and black specks', '2Mg + CO₂ → 2MgO + C. Magnesium is so reactive that it takes oxygen even from carbon dioxide, which is why CO₂ cannot put out a magnesium fire.', '#f6f6f2', 500);
+  ad('Cl', 'Potassium bromide', 'Orange-brown: bromine forms', 'Cl₂ + 2KBr → 2KCl + Br₂. Chlorine is more reactive than bromine, so it displaces it. (Chlorine is toxic: virtual only.)', '#e68a1f');
+  ad(['Cl', 'Br'], 'Potassium iodide', 'Brown: iodine forms', 'Cl₂ + 2KI → 2KCl + I₂. A more reactive halogen displaces a less reactive one. (Halogens are toxic: virtual only.)', '#b4621b');
+  ad('I', 'Starch solution', 'Blue-black colour', 'Iodine fits inside the coiled starch molecule and the complex is dark blue-black. This is the standard test for starch.', '#1b1f4a');
+  ad('Al', ['Sodium hydroxide solution', 'Potassium hydroxide solution'], 'Bubbles of hydrogen: aluminium dissolves', 'Aluminium is amphoteric: both its oxide layer and the metal dissolve in alkali. 2Al + 2NaOH + 6H₂O → 2NaAl(OH)₄ + 3H₂', '#eef6ff', 50);
+  function gate(r, T) { return r[3] && T < r[3] ? ['Nothing yet: add heat', 'The particles need more energy. Raise the heat to at least ' + r[3] + ' °C and try again.'] : r; }
+  function elCmp(m, c, T) {
+    var r = RANK.indexOf(m), H = RANK.indexOf('H'), mi = BY[m];
+    if (c === 'Water') {
+      if (m === 'Mg' && T >= 100) return ['Burns in steam: white light, hydrogen released', 'Hot magnesium takes oxygen from steam: Mg + H₂O → MgO + H₂. The hydrogen can burn.', '#eef6ff'];
+      if (r > -1 && mi && mi.a.water) return mi.a.water.slice(0, 2).concat(['#cfe8ff']);
+      if (/^(He|Ne|Ar|N|C|S|Si|B)$/.test(m)) return ['No reaction', 'This element does not react with water.', '#cfe8ff'];
+      return null;
+    }
+    if (ACID.indexOf(c) > -1) {
+      if (c === 'Dilute nitric acid') return ['Not modelled', 'Nitric acid does not give hydrogen with metals. It makes poisonous nitrogen oxides instead.'];
+      if (r < 0) return null;
+      if (r > H) return ['No reaction', m + ' is below hydrogen in the reactivity series, so it cannot push hydrogen out of the acid.'];
+      if (r < 4) return ['Too violent to do', 'Very reactive metals react explosively with acid. Teacher demonstration only (and usually not at all).'];
+      var wk = WEAK.indexOf(c) > -1;
+      return [wk ? 'Slow stream of hydrogen bubbles' : 'Bubbles of hydrogen; metal dissolves', 'Metal + acid → salt + hydrogen. The salt is ' + ELN[m] + ' ' + ANION[c] + '. ' + m + ' is above hydrogen in the reactivity series. A lit splint gives a squeaky pop.' + (wk ? ' This acid is weak, so it is slower.' : ''), SALTC[m] || '#eef6ff'];
+    }
+    if (CATN[c]) {
+      var cs = CATN[c], rc = RANK.indexOf(cs);
+      if (r < 0) return null;
+      if (m === cs) return ['No reaction', 'It is the same metal, so there is nothing to displace.'];
+      if (r < 5) return ['Reacts with the water first', m + ' is so reactive that it makes hydrogen with the water before it can displace the metal.'];
+      if (r < rc) return [cs + ' metal appears; ' + m + ' dissolves', 'Displacement: ' + m + ' is more reactive than ' + cs + ', so it takes its place in the compound and ' + cs + ' is pushed out as a metal.', SALTC[m] || '#eef6ff'];
+      return ['No reaction', m + ' is less reactive than ' + cs + ', so it cannot displace it.'];
+    }
+    return null;
+  }
+  function cmCm(a, b, T) {
+    var A = ACID.indexOf(a) > -1 ? a : ACID.indexOf(b) > -1 ? b : null, o = A === a ? b : a;
+    if (A) {
+      if (CAT[o]) return ['Neutralisation: ' + CAT[o] + ' ' + ANION[A] + ' and water', 'Acid + base → salt + water. ' + (WEAK.indexOf(A) > -1 ? 'This acid is weak, but it still neutralises the alkali. ' : '') + 'Heat is given out and the pH moves towards 7. Add universal indicator to watch it.', '#eaf4ff'];
+      if (CARB[o]) return ['Fizzing: carbon dioxide gas', 'Acid + carbonate → salt + water + carbon dioxide. The salt is ' + CARB[o] + ' ' + ANION[A] + '. Bubble the gas through limewater to confirm CO₂.', '#eef6ff'];
+      if (OXID[o]) {
+        var cu = o === 'Copper oxide';
+        if (cu && T < 60) return ['Nothing yet: warm it', 'Copper oxide reacts with acid only when warmed. Raise the heat to about 60 °C.'];
+        return [cu ? 'Black powder dissolves: blue solution' : 'White solid dissolves', 'Metal oxide + acid → salt + water. The salt is ' + OXID[o] + ' ' + ANION[A] + '.', cu ? '#3aa0e8' : '#eef6ff'];
+      }
+      if (o === 'Water') return ['Dilutes the acid', 'Adding water spreads the H⁺ ions out, so the solution is less acidic and the pH moves up towards 7.', '#eef6ff'];
+    }
+    var B = Object.keys(CAT).indexOf(a) > -1 ? a : Object.keys(CAT).indexOf(b) > -1 ? b : null;
+    if (B && (a === 'Water' || b === 'Water')) return ['Dilutes the alkali', 'Adding water spreads the OH⁻ ions out, so the solution is less alkaline and the pH moves down towards 7.', '#eef3f6'];
+    if (a === 'Water' || b === 'Water') {
+      var s = a === 'Water' ? b : a;
+      if (SOLU.indexOf(s) > -1) return ['Dissolves', 'The particles spread out between the water molecules to make a solution. Stirring and warming make it faster.', SCOL[s] || '#d8ecff'];
+      if (INSO.indexOf(s) > -1) return DOES.concat(['#cfe8ff']);
+      if (s === 'Starch solution') return ['Mixes', 'Starch solution is already mostly water.', '#f6f4ea'];
+    }
+    if (SOLU.indexOf(a) > -1 && SOLU.indexOf(b) > -1) return ['No visible reaction', 'Both are soluble and no insoluble partner can form, so the ions simply mix together.', '#e6f1f8'];
+    return null;
+  }
+  function pairRule(a, b, T) {
+    var r = R[[a, b].sort().join('|')]; if (r) return gate(r, T);
+    var ea = ELS[a], eb = ELS[b]; if (ea && eb) return null;
+    if (ea || eb) return elCmp(ea ? a : b, ea ? b : a, T);
+    return cmCm(a, b, T);
+  }
+  function cmpReact(x, y, T) {
+    if (x === y) return ['Nothing happens', 'Two lots of the same chemical simply make more of it.'];
+    var all = [];
+    comps(x).forEach(function (a) { comps(y).forEach(function (b) { if (a !== b) { var r = pairRule(a, b, T); if (r) all.push(r); } }); });
+    var main = all.filter(function (r) { return !/^(Dissolves|Mixes|No visible|Does not dissolve)/.test(r[0]); })[0];
+    if (main || all.length) return main || all[0];
+    var inert = SOLU.concat(INSO);
+    if (comps(x).concat(comps(y)).every(function (k) { return inert.indexOf(k) > -1 || k === 'Water'; })) return ['No reaction', 'These two do not react. Mixing them just makes a mixture.', '#e6f1f8'];
+    return ['Not in this lab yet', 'This pair is not modelled here. That does not mean nothing happens in real life.'];
+  }
+
+  /* ---- Special microscope for compounds ---- */
+  var AC = { H: '#e6ecff', C: '#4a4f5a', N: '#3b6fe0', O: '#e8423d', S: '#e5cf2c', Cl: '#2fbf6a', Na: '#a56bf0', K: '#8f55d6', Ca: '#58b868', Mg: '#4ec26a', Cu: '#d2814a', Ag: '#d8dde5', Ba: '#3fa05a', Fe: '#c06a3a', I: '#6a2c8f', Br: '#9c3a2a', Si: '#c2a678', Mn: '#9a7bb0', B: '#e8b27a', Al: '#b9b9c9' };
+  var AR = { H: 9, C: 15, N: 15, O: 15, S: 19, Cl: 18, B: 14, Si: 18 };
+  function ink(c) { var n = parseInt(String(c).slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255; return (r * 299 + g * 587 + b * 114) / 1000 < 140 ? '#fff' : '#111'; }
+  function circ(x, y, r, fill, label) { return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + r + '" fill="' + fill + '" stroke="#0007" stroke-width="1.2"/>' + (label ? '<text x="' + x.toFixed(1) + '" y="' + (y + 3.5).toFixed(1) + '" text-anchor="middle" font-size="' + (r > 14 ? 12 : r > 10 ? 9 : 8) + '" font-weight="700" fill="' + ink(fill) + '">' + label + '</text>' : ''); }
+  function molSVG(sp) {
+    var mx = 0; sp.a.forEach(function (a) { mx = Math.max(mx, Math.abs(a[1]), Math.abs(a[2])); });
+    var sc = Math.min(48, 80 / (mx || 1)), o = '<svg viewBox="-110 -110 220 220" role="img" aria-label="Molecule model">';
+    (sp.b || []).forEach(function (b) {
+      var p = sp.a[b[0]], q = sp.a[b[1]], n = b[2] || 1, dx = q[1] - p[1], dy = q[2] - p[2], L = Math.hypot(dx, dy) || 1, nx = -dy / L * 3.2, ny = dx / L * 3.2;
+      for (var k = 0; k < n; k++) { var f = k - (n - 1) / 2; o += '<line x1="' + (p[1] * sc + nx * f).toFixed(1) + '" y1="' + (p[2] * sc + ny * f).toFixed(1) + '" x2="' + (q[1] * sc + nx * f).toFixed(1) + '" y2="' + (q[2] * sc + ny * f).toFixed(1) + '" stroke="currentColor" stroke-width="3" opacity=".7"/>'; }
+    });
+    sp.a.forEach(function (a) { o += circ(a[1] * sc, a[2] * sc, AR[a[0]] || 15, AC[a[0]] || '#999', a[0]); });
+    return o + '</svg>';
+  }
+  function ionSVG(sp) {
+    var o = '<svg viewBox="-110 -110 220 220" role="img" aria-label="Ionic lattice model">', n = 5, gap = 36, p = sp.p || 'ca';
+    for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) {
+      var k = p[(i + j) % p.length], d = k === 'c' ? sp.c : sp.a, lab = d[1], big = lab.length > 3 || k === 'a';
+      o += circ((i - 2) * gap, (j - 2) * gap, k === 'c' ? 12 : 15, AC[d[0]] || (k === 'c' ? '#f4a9a0' : '#a9c6f4'), lab.length > 5 ? lab.slice(0, 5) : lab);
+    }
+    return o + '</svg>';
+  }
+  function bigSVG(sp) {
+    var list = []; Object.keys(sp.atoms).forEach(function (s) { for (var i = 0; i < sp.atoms[s]; i++) list.push(s); });
+    var o = '<svg viewBox="-110 -110 220 220" role="img" aria-label="Large molecule model">';
+    list.forEach(function (s, i) { var a = i * 2.4, r = 10 + Math.sqrt(i) * 11.5; o += circ(Math.cos(a) * r, Math.sin(a) * r, AR[s] ? Math.round(AR[s] * .7) : 9, AC[s] || '#999', ''); });
+    return o + '</svg>';
+  }
+  function mixSVG(sp) {
+    var o = '<svg viewBox="-110 -110 220 220" role="img" aria-label="Mixture model"><rect x="-100" y="-100" width="200" height="200" rx="10" fill="none" stroke="currentColor" opacity=".3"/>', seed = 7;
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    sp.parts.forEach(function (pt, idx) {
+      for (var i = 0; i < pt.n; i++) {
+        var x = -88 + rnd() * 176, y = sp.layers ? (idx === 0 ? -88 + rnd() * 80 : 8 + rnd() * 80) : -88 + rnd() * 176;
+        if (pt.mol) o += circ(x - 5, y, 6, '#e8423d', '') + circ(x + 4, y - 4, 3.6, '#e6ecff', '') + circ(x + 4, y + 4, 3.6, '#e6ecff', '');
+        else o += circ(x, y, pt.r || 8, pt.col, pt.lab || '');
+      }
+    });
+    return o + '</svg>';
+  }
+  var W = ['O', 0, -.3], MIC = {
+    'Water': { t: 'mol', f: 'H₂O', a: [W, ['H', -1.1, .7], ['H', 1.1, .7]], b: [[0, 1], [0, 2]], note: 'The molecule is bent. Oxygen pulls the shared electrons a little closer, so oxygen is slightly negative and the hydrogens slightly positive. That is why water is so good at dissolving things.' },
+    'Carbon dioxide': { t: 'mol', f: 'CO₂', a: [['O', -1.7, 0], ['C', 0, 0], ['O', 1.7, 0]], b: [[0, 1, 2], [1, 2, 2]], note: 'One carbon atom with a double bond to each oxygen. The molecule is straight.' },
+    'Hydrogen peroxide': { t: 'mol', f: 'H₂O₂', a: [['H', -1.8, .8], ['O', -.7, 0], ['O', .7, 0], ['H', 1.8, -.8]], b: [[0, 1], [1, 2], [2, 3]], note: 'Like water with an extra oxygen atom. The weak O–O bond breaks easily, which is why it decomposes.' },
+    'Ethanol (alcohol)': { t: 'mol', f: 'C₂H₅OH', a: [['C', -1.4, 0], ['C', .2, .2], ['O', 1.5, -.5], ['H', 2.3, -.2], ['H', -1.9, .9], ['H', -2, -.6], ['H', -1, -.9], ['H', .2, 1.3], ['H', .8, 1.1]], b: [[0, 1], [1, 2], [2, 3], [0, 4], [0, 5], [0, 6], [1, 7], [1, 8]], note: 'Two carbons, one oxygen and six hydrogens. The –OH end is what makes it an alcohol.' },
+    'Vinegar': { t: 'mol', f: 'CH₃COOH', a: [['C', -1.3, 0], ['C', .2, 0], ['O', .9, -1.2], ['O', .9, 1.1], ['H', 1.9, 1.2], ['H', -1.8, .9], ['H', -1.9, -.6], ['H', -1.1, -1]], b: [[0, 1], [1, 2, 2], [1, 3], [3, 4], [0, 5], [0, 6], [0, 7]], note: 'Ethanoic acid. Only a few molecules lose their H⁺ in water, so it is a weak acid.' },
+    'Dilute hydrochloric acid': { t: 'mol', f: 'HCl', a: [['H', -1, 0], ['Cl', .6, 0]], b: [[0, 1]], note: 'In water almost every HCl molecule splits into H⁺ and Cl⁻ ions, so it is a strong acid.' },
+    'Ammonia solution': { t: 'mol', f: 'NH₃', a: [['N', 0, -.2], ['H', -1.2, .8], ['H', 1.2, .8], ['H', 0, -1.4]], b: [[0, 1], [0, 2], [0, 3]], note: 'Nitrogen bonded to three hydrogens in a pyramid shape. In water it picks up H⁺ and leaves OH⁻, so it is a weak alkali.' },
+    'Dilute sulfuric acid': { t: 'mol', f: 'H₂SO₄', a: [['S', 0, 0], ['O', -1.5, -.9], ['O', 1.5, -.9], ['O', -1.5, 1], ['O', 1.5, 1], ['H', -2.5, 1.4], ['H', 2.5, 1.4]], b: [[0, 1, 2], [0, 2, 2], [0, 3], [0, 4], [3, 5], [4, 6]], note: 'Both hydrogens can be given away as H⁺, so it is a strong acid that can neutralise twice as much alkali.' },
+    'Dilute nitric acid': { t: 'mol', f: 'HNO₃', a: [['N', 0, 0], ['O', -1.4, -.8], ['O', 1.4, -.8], ['O', 0, 1.4], ['H', 1, 2]], b: [[0, 1, 2], [0, 2], [0, 3], [3, 4]], note: 'A strong acid. In water it splits into H⁺ and NO₃⁻ ions.' },
+    'Sand (silicon dioxide)': { t: 'mol', f: 'SiO₂', a: [['Si', 0, 0], ['O', -1.5, -1.5], ['O', 1.5, -1.5], ['O', -1.5, 1.5], ['O', 1.5, 1.5]], b: [[0, 1], [0, 2], [0, 3], [0, 4]], note: 'Not a small molecule. Every silicon is bonded to four oxygens and every oxygen to two silicons, in a giant network. This is why sand is hard and has a very high melting point.' },
+    'Sugar': { t: 'big', f: 'C₁₂H₂₂O₁₁', atoms: { C: 12, H: 22, O: 11 }, note: 'One sugar molecule has 45 atoms: 12 carbon, 22 hydrogen and 11 oxygen.' },
+    'Lemon juice': { t: 'big', f: 'C₆H₈O₇', atoms: { C: 6, H: 8, O: 7 }, note: 'Citric acid, a weak acid found in lemons and limes.' },
+    'Starch solution': { t: 'big', f: '(C₆H₁₀O₅)ₙ', atoms: { C: 6, H: 10, O: 5 }, note: 'Starch is a very long chain of thousands of glucose units. Only one unit is shown here.' },
+    'Salt (NaCl)': { t: 'ion', f: 'NaCl', c: ['Na', 'Na⁺'], a: ['Cl', 'Cl⁻'], note: 'Sodium gives one electron to chlorine. The Na⁺ and Cl⁻ ions attract each other in a regular cube pattern (a lattice), so salt forms cube-shaped crystals.' },
+    'Potassium chloride': { t: 'ion', f: 'KCl', c: ['K', 'K⁺'], a: ['Cl', 'Cl⁻'], note: 'K⁺ and Cl⁻ ions in a lattice, just like salt.' },
+    'Potassium bromide': { t: 'ion', f: 'KBr', c: ['K', 'K⁺'], a: ['Br', 'Br⁻'], note: 'K⁺ and Br⁻ ions in a lattice.' },
+    'Potassium iodide': { t: 'ion', f: 'KI', c: ['K', 'K⁺'], a: ['I', 'I⁻'], note: 'K⁺ and I⁻ ions in a lattice. Iodide ions are bigger than chloride ions.' },
+    'Calcium chloride': { t: 'ion', f: 'CaCl₂', p: 'aca', c: ['Ca', 'Ca²⁺'], a: ['Cl', 'Cl⁻'], note: 'Calcium gives away two electrons, one to each of two chlorines, so there are two Cl⁻ for every Ca²⁺.' },
+    'Barium chloride': { t: 'ion', f: 'BaCl₂', p: 'aca', c: ['Ba', 'Ba²⁺'], a: ['Cl', 'Cl⁻'], note: 'Two Cl⁻ for every Ba²⁺, so the charges cancel. Barium compounds are poisonous.' },
+    'Magnesium oxide': { t: 'ion', f: 'MgO', c: ['Mg', 'Mg²⁺'], a: ['O', 'O²⁻'], note: 'Each magnesium gives two electrons to oxygen. The strong attraction between 2+ and 2− ions makes a very high melting point.' },
+    'Copper oxide': { t: 'ion', f: 'CuO', c: ['Cu', 'Cu²⁺'], a: ['O', 'O²⁻'], note: 'Cu²⁺ and O²⁻ ions in a lattice.' },
+    'Calcium oxide (quicklime)': { t: 'ion', f: 'CaO', c: ['Ca', 'Ca²⁺'], a: ['O', 'O²⁻'], note: 'Ca²⁺ and O²⁻ ions in a lattice.' },
+    'Manganese dioxide': { t: 'ion', f: 'MnO₂', p: 'aca', c: ['Mn', 'Mn⁴⁺'], a: ['O', 'O²⁻'], note: 'Two O²⁻ for every Mn⁴⁺, so the charges cancel.' },
+    'Calcium carbonate': { t: 'ion', f: 'CaCO₃', c: ['Ca', 'Ca²⁺'], a: ['C', 'CO₃²⁻'], note: 'Ca²⁺ ions and carbonate ions. The carbonate is a group of atoms (one carbon and three oxygens) that carries a 2− charge together.' },
+    'Sodium carbonate': { t: 'ion', f: 'Na₂CO₃', p: 'cac', c: ['Na', 'Na⁺'], a: ['C', 'CO₃²⁻'], note: 'Two Na⁺ ions for every carbonate ion, so the charges cancel.' },
+    'Baking soda': { t: 'ion', f: 'NaHCO₃', c: ['Na', 'Na⁺'], a: ['C', 'HCO₃⁻'], note: 'Na⁺ ions and hydrogencarbonate ions.' },
+    'Copper sulfate': { t: 'ion', f: 'CuSO₄', c: ['Cu', 'Cu²⁺'], a: ['S', 'SO₄²⁻'], note: 'Cu²⁺ and sulfate ions. In blue crystals each Cu²⁺ also holds five water molecules (water of crystallisation), which gives them the blue colour.' },
+    'Iron sulfate': { t: 'ion', f: 'FeSO₄', c: ['Fe', 'Fe²⁺'], a: ['S', 'SO₄²⁻'], note: 'Fe²⁺ and sulfate ions.' },
+    'Magnesium sulfate': { t: 'ion', f: 'MgSO₄', c: ['Mg', 'Mg²⁺'], a: ['S', 'SO₄²⁻'], note: 'Mg²⁺ and sulfate ions.' },
+    'Silver nitrate': { t: 'ion', f: 'AgNO₃', c: ['Ag', 'Ag⁺'], a: ['N', 'NO₃⁻'], note: 'Ag⁺ and nitrate ions. Nitrates are all soluble, so silver nitrate gives lots of Ag⁺ ions for testing.' },
+    'Sodium hydroxide solution': { t: 'ion', f: 'NaOH', c: ['Na', 'Na⁺'], a: ['O', 'OH⁻'], note: 'In water the Na⁺ and OH⁻ ions separate. The OH⁻ ions make it alkaline.' },
+    'Potassium hydroxide solution': { t: 'ion', f: 'KOH', c: ['K', 'K⁺'], a: ['O', 'OH⁻'], note: 'In water the K⁺ and OH⁻ ions separate. The OH⁻ ions make it alkaline.' },
+    'Limewater': { t: 'ion', f: 'Ca(OH)₂', p: 'aca', c: ['Ca', 'Ca²⁺'], a: ['O', 'OH⁻'], note: 'Two OH⁻ ions for every Ca²⁺. It only dissolves a little in water.' },
+    'Salt water': { t: 'mix', f: 'NaCl in H₂O', parts: [{ mol: 1, n: 11 }, { col: '#a56bf0', lab: 'Na⁺', n: 4, r: 8 }, { col: '#2fbf6a', lab: 'Cl⁻', n: 4, r: 9 }], note: 'Not bonded together: the salt breaks into Na⁺ and Cl⁻ ions that are surrounded by water molecules. This is a mixture (a solution), which is why you can get the salt back by evaporating.' },
+    'Sand and water': { t: 'mix', f: 'SiO₂ + H₂O', parts: [{ mol: 1, n: 12 }, { col: '#d9bf86', n: 10, r: 8 }], note: 'The sand grains do not dissolve, so they sit among the water molecules. A filter can catch them.' },
+    'Sand and iron filings': { t: 'mix', f: 'SiO₂ + Fe', parts: [{ col: '#d9bf86', n: 12, r: 8 }, { col: '#6e6a68', lab: 'Fe', n: 8, r: 8 }], note: 'Two solids mixed together. Each keeps its own properties, so a magnet can pull out the iron.' },
+    'Oil and water': { t: 'mix', layers: 1, f: 'oil + H₂O', parts: [{ col: '#e8c94f', n: 14, r: 7 }, { mol: 1, n: 14 }], note: 'Oil molecules and water molecules do not mix, so they separate into layers. Oil is less dense, so it floats.' },
+    'Black ink': { t: 'mix', f: 'dye mixture', parts: [{ col: '#1f58d6', n: 6, r: 7 }, { col: '#e0b21a', n: 6, r: 7 }, { col: '#d6322c', n: 6, r: 7 }], note: 'Black ink is a mixture of several coloured dyes. Chromatography separates them.' }
+  };
+  function scope(it) {
+    var sp = MIC[it.n], svg, how, head, names = '';
+    if (sp.t === 'mol') { svg = molSVG(sp); how = 'Covalent bonds: neighbouring atoms share pairs of electrons and form a molecule (or, for sand, a giant network).'; }
+    else if (sp.t === 'ion') { svg = ionSVG(sp); how = 'Ionic bonding: atoms swap electrons to become charged ions, and opposite charges attract in a regular pattern called a lattice. Only a small piece of the lattice is shown.'; }
+    else if (sp.t === 'big') { svg = bigSVG(sp); how = 'A large covalent molecule. Each ball is an atom (the colour tells you which element).'; }
+    else { svg = mixSVG(sp); how = 'A mixture: the different particles are only mixed together, not chemically joined.'; }
+    var seen = {}; (sp.a ? sp.a.map(function (a) { return a[0]; }) : sp.atoms ? Object.keys(sp.atoms) : []).forEach(function (s) { if (!seen[s]) { seen[s] = 1; names += (names ? ', ' : '') + s + ' = ' + ELN[s]; } });
+    if (sp.t === 'ion') names = sp.c[1] + ' and ' + sp.a[1];
+    return [svg, /\(/.test(it.n) ? it.n : it.n + ' (' + sp.f + ')', how + ' ' + sp.note + (names ? ' [' + names + ']' : '')];
+  }
+
   function mixer(sample) {
     var box = h('section'), zone = h('div', 'lab-mix'), res = h('div', 'lab-out'), held = [], T = 25, cur = null;
     box.appendChild(h('h3', null, 'Mixing beaker')); zone.setAttribute('data-drop', 'mix'); box.appendChild(zone);
@@ -153,10 +415,12 @@
     sl.type = 'range'; sl.min = -273; sl.max = 4000; sl.value = 25; cv.width = 320; cv.height = 170;
     lab.appendChild(h('span', null, 'Heat control ')); lab.appendChild(read); lab.appendChild(sl);
     function show() {
-      zone.textContent = held.length ? held.map(function (i) { return i.n; }).join('  +  ') : 'Drag two elements or ions here';
+      zone.textContent = held.length ? held.map(function (i) { return i.n; }).join('  +  ') : 'Drag any two chemicals here: elements, compounds, acids or ions';
       res.textContent = '';
       if (held.length === 2) { var r = react(held[0], held[1], T); res.appendChild(h('h3', null, r[0])); res.appendChild(why(r[1])); res.appendChild(h('small', null, SAFE)); }
-      zone.className = 'lab-mix' + (held.length === 2 && /Forms|Solid|Fizz|bubbles|appears|Water|Displace|solid/.test(res.firstChild.textContent) ? ' go' : '');
+      var rr = held.length === 2 && react(held[0], held[1], T);
+      zone.className = 'lab-mix' + (rr && !/^(No |Not |Nothing|They repel|More complex|Too |Dissolves|Mixes)/.test(rr[0]) ? ' go' : '');
+      zone.style.background = rr && rr[2] ? rr[2] : ''; zone.style.color = rr && rr[2] ? ink(rr[2]) : '';
     }
     function state() {
       var p = cur && PT[cur.el ? cur.el[0] : cur.n];
@@ -185,7 +449,7 @@
       requestAnimationFrame(tick);
     });
     show(); temp();
-    return { el: box, watch: function (it) { cur = it; temp(); }, add: function (it) { if (!it.el && !it.q) { res.textContent = 'The mixing beaker takes elements and ions only.'; return; } if (held.length > 1) held = []; held.push(it); if (it.el) cur = it; temp(); show(); } };
+    return { el: box, watch: function (it) { cur = it; temp(); }, add: function (it) { if (held.length > 1) held = []; held.push(it); if (!it.q) cur = it; temp(); show(); } };
   }
 
   /* Line drawings, 60 x 80, in the same order as GEAR */
@@ -217,32 +481,60 @@
       var hint = h('span', null, 'Your desk: drag equipment here, or tap it in the Equipment tab.'); tray.appendChild(hint);
       function icon(i) { var x = h('span'); x.innerHTML = '<svg viewBox="-4 0 68 80" aria-hidden="true"><path d="' + ART[i] + '"/></svg>'; return x.firstChild; }
       function takeOut(g) {
-        var card = h('div', 'lab-gear'); hint.hidden = true; card.appendChild(icon(g.i)); card.appendChild(h('strong', null, g.n)); card.appendChild(why(GEAR[g.n]));
-        card.appendChild(b('Put away', function () { card.remove(); hint.hidden = tray.children.length > 1; })); tray.appendChild(card);
+        var card = h('div', 'lab-gear'); hint.hidden = true; card.appendChild(icon(g.i)); card.appendChild(h('strong', null, g.n)); card.appendChild(why(GEAR[g.n])); card.setAttribute('data-drop', 'gear');
+        var note = h('small', null, 'Drop a chemical here');
+        if (g.n === 'Bunsen burner') { card.insertBefore(h('i', 'flame'), card.firstChild); burner(card); }
+        if (g.n === 'Safety goggles') note.textContent = 'Goggles on. Good habit!';
+        card.use = function (it) {
+          if (it.gear) return;
+          if (g.n === 'Bunsen burner') return heatOn(card, it);
+          if (it.q) return mix.add(it);
+          if (/Beaker|flask|Test tube/.test(g.n) && card.held && card.held !== it && it.el && card.held.el) { var r = react(card.held, it, 25); note.textContent = card.held.n + ' + ' + it.n + ': ' + r[0] + '. ' + r[1]; card.held = it; return; }
+          card.held = it;
+          var k = USE[g.n]; card.querySelector('svg').style.background = 'linear-gradient(transparent 55%,' + it.c + ' 55%)';
+          if (g.n === 'Thermometer') { note.textContent = it.n + ' at room temperature: 25 °C'; return; }
+          note.textContent = 'Holding ' + it.n;
+          if (!k) return pick(it);
+          if ((k === 'evap' || k === 'distil') && !document.querySelector('.lab .on')) { note.textContent = 'Light a Bunsen burner first.'; return; }
+          pick(it); if (it.a[k] || k === 'scope' && (it.el || MIC[it.n])) run(k); else note.textContent = 'This equipment does nothing to ' + it.n + ' in this lab.';
+        };
+        card.appendChild(note); card.appendChild(b('Use selected chemical', function () { if (cur) card.use(cur); else note.textContent = 'Tap a chemical first.'; }));
+        card.appendChild(b('Put away', function () { card.remove(); hint.hidden = tray.children.length > 1; })); tray.appendChild(card); card.scrollIntoView({ block: 'nearest' });
       }
-      function drop(it, z) {
+      burner(bench.children[0]); burner(bench.children[2]);
+      function heatOn(cell, it) {
+        if (!cell.classList.contains('on')) { out.textContent = 'Light this burner first.'; return; }
+        pick(it); if (it.a.heat) { cell.hold(it); run('heat'); } else out.textContent = 'There is no heating result for ' + it.n + ' yet.';
+      }
+      function drop(it, z, t) {
         if (it.gear) return takeOut(it);
+        if (z === 'heat' && !it.q) return heatOn(t, it);
+        if (z === 'gear') return t.use(it);
         if (z === 'mix' || it.q) return mix.add(it);
         pick(it); if (z !== 'desk') { if (it.a[z]) run(z); else out.textContent = 'There is no test for ' + it.n + ' at that station yet.'; }
       }
       function pick(it) {
         cur = it; mix.watch(it); sample.style.background = it.c; label.textContent = it.n; bench.className = 'lab-bench'; out.textContent = ''; acts.textContent = '';
-        if (it.el) acts.appendChild(b('Add to mixing beaker', function () { mix.add(it); }, ''));
+        if (!it.q) acts.appendChild(b('Add to mixing beaker', function () { mix.add(it); }, ''));
         Object.keys(ACT).forEach(function (k) {
-          var ok = it.a[k] || (k === 'ind' && it.p != null) || (k === 'scope' && it.el);
+          var ok = it.a[k] || (k === 'ind' && it.p != null) || (k === 'scope' && (it.el || MIC[it.n]));
           if (ok) acts.appendChild(b(ACT[k], function () { run(k); }));
         });
       }
       function run(k) {
-        var it = cur, r = it.a[k], f = it.el; out.textContent = ''; bench.className = 'lab-bench';
+        var it = cur, r = it.a[k], f = it.el; out.textContent = '';
+        if (k === 'heat') { var lit = root.querySelector('.on'); if (!lit) { out.textContent = 'Light a Bunsen burner first.'; return; } lit.hold(it); } bench.className = 'lab-bench';
         if (k === 'scope') {
-          var box = h('div', 'lab-atom'); box.innerHTML = atom(f); out.appendChild(box);
-          r = [f[1] + ': ' + f[2] + ' protons, ' + (f[3] - f[2]) + ' neutrons, ' + f[2] + ' electrons', 'This is a simplified shell model (' + f[4] + '). Real electrons form fuzzy clouds, and no ordinary microscope can see inside an atom. Neutron number is for a common isotope.'];
+          var box = h('div', 'lab-atom');
+          if (f) {
+            box.innerHTML = atom(f); r = [f[1] + ': ' + f[2] + ' protons, ' + (f[3] - f[2]) + ' neutrons, ' + f[2] + ' electrons', 'This is a simplified shell model (' + f[4] + '). Real electrons form fuzzy clouds, and no ordinary microscope can see inside an atom. Neutron number is for a common isotope.'];
+          } else { var sc = scope(it); box.innerHTML = sc[0]; r = [sc[1], sc[2] + ' This is a model: real particles are far too small to see with any ordinary microscope.']; }
+          out.appendChild(box);
         } else if (k === 'ind') {
           var p = it.p; r = [p < 3 ? 'Red: strong acid' : p < 7 ? 'Orange-yellow: weak acid' : p === 7 ? 'Green: neutral' : p < 11 ? 'Blue: weak base' : 'Purple: strong base', 'Universal indicator changes colour with pH (here about ' + p + ').'];
           sample.style.background = p < 3 ? '#d7263d' : p < 7 ? '#f2a22c' : p === 7 ? '#3a9d4a' : p < 11 ? '#2f6fd6' : '#6b3fa0';
         } else {
-          var blocked = f && k === 'heat' && f[6][0] === '!' || r[0] === 'Stopped: use the water bath';
+          var blocked = f && k === 'heat' && f[6][0] === '!' || r[0] === 'Stopped: use the water bath' || it.warn && k === 'heat';
           if (!blocked) bench.className = 'lab-bench ' + k + (f && f[0] === 'Mg' && k === 'heat' ? ' white' : '');
         }
         out.appendChild(h('h3', null, r[0].replace('!', ''))); out.appendChild(why(r[1])); out.appendChild(h('small', null, SAFE));
@@ -274,7 +566,13 @@
       nav.firstChild.click();
       var learn = h('div'); learn.appendChild(h('h3', null, 'Learn the concepts'));
       LEARN.forEach(function (s) { var f = s.split('|'); if (+f[0] <= grade) { var d = h('details'); d.appendChild(h('summary', null, 'ⓘ ' + f[1])); d.appendChild(h('p', null, f[2] + (grade >= 7 ? ' ' + f[3] : ''))); learn.appendChild(d); } });
-      [bench, tray, h('p', null, 'Drag a chemical from the shelf onto the burner, sink, water bath or mixing beaker. You can also tap it.'), shelf, acts, out, mix.el, learn].forEach(function (n) { main.appendChild(n); });
+      var work = h('div', 'lab-work'), stage = h('div');
+      [bench, tray, acts, out, mix.el].forEach(function (n) { stage.appendChild(n); }); work.appendChild(stage); work.appendChild(shelf);
+      stage.addEventListener('click', function (ev) {
+        var t = ev.target.closest('[data-drop]'); if (!t || !cur || ev.target.closest('button, details, input')) return;
+        var z = t.getAttribute('data-drop'); if (z !== 'desk') drop(cur, z, t);
+      });
+      [h('p', null, 'Tap a chemical, then tap a burner, sink, water bath, mixing beaker or desk equipment. Or drag it there.'), work, learn].forEach(function (n) { main.appendChild(n); });
       grid.appendChild(side); grid.appendChild(main); root.appendChild(grid); tasks();
     }
     start();
