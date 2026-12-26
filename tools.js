@@ -23,9 +23,7 @@
 
     SS.tools.flashFill = function (text) { $('#fcIn').value = text; };
 
-    var lastCards = null;
     function runDeck(cards) {
-      lastCards = cards.slice();
       var out = $('#fcOut'); out.textContent = '';
       var queue = cards.slice(), pos = 0, known = 0, again = [], flipped = false;
       var prog = el('div', 'fc-progress');
@@ -86,10 +84,6 @@
       } catch (e) { status($('#fcStatus'), SS.AI.errorText(e), true); }
       busy = false; $('#fcGo').disabled = false;
     });
-    SS.saves.attach(panel, 'flash', {
-      get: function () { return lastCards && { name: ($('#fcIn').value.trim().split('\n')[0] || 'Flashcards').slice(0, 40) + ' (' + lastCards.length + ')', data: lastCards }; },
-      load: function (d) { status($('#fcStatus'), ''); runDeck(d); }
-    });
   };
 
   /* ---------------- Syllabus Analyzer (openai/gpt-oss-120b) ---------------- */
@@ -116,9 +110,7 @@
     function section(title) { var s = el('section', 'sy-sec'); s.appendChild(el('h3', null, title)); return s; }
     function list(items, ordered) { var l = el(ordered ? 'ol' : 'ul'); items.forEach(function (i) { l.appendChild(el('li', null, i)); }); return l; }
 
-    var lastSyl = null;
     function render(d) {
-      lastSyl = d;
       var out = $('#syOut'); out.textContent = '';
       if (d.course) out.appendChild(el('h3', 'sy-course', str(d.course)));
       if (d.overview) { var s0 = section(t('sy_overview')); s0.appendChild(el('p', null, str(d.overview))); out.appendChild(s0); }
@@ -168,10 +160,6 @@
       } catch (e) { status($('#syStatus'), SS.AI.errorText(e), true); }
       busy = false; $('#syGo').disabled = false;
     });
-    SS.saves.attach(panel, 'syl', {
-      get: function () { return lastSyl && { name: str(lastSyl.course) || 'Syllabus', data: lastSyl }; },
-      load: function (d) { status($('#syStatus'), ''); render(d); SS.syllabus.set(d); SS.toast(t('sy_started', { course: SS.syllabus.course() })); }
-    });
   };
 
   /* ---------------- Exam Generator (openai/gpt-oss-120b) ---------------- */
@@ -212,9 +200,7 @@
       return { title: str(d.title), questions: qs };
     }
 
-    var lastExam = null;
     function render(exam) {
-      lastExam = exam;
       var out = $('#egOut'); out.textContent = '';
       if (exam.title) out.appendChild(el('h3', 'sy-course', exam.title));
       var boxes = [];
@@ -294,10 +280,6 @@
         status($('#egStatus'), ''); aiNote($('#egNote')); render(exam);
       } catch (e) { status($('#egStatus'), SS.AI.errorText(e), true); }
       busy = false; $('#egGo').disabled = false;
-    });
-    SS.saves.attach(panel, 'exam', {
-      get: function () { return lastExam && { name: (lastExam.title || 'Mock exam') + ' (' + lastExam.questions.length + ' Q)', data: lastExam }; },
-      load: function (d) { status($('#egStatus'), ''); render(d); }
     });
   };
 })();

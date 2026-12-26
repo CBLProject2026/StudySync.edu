@@ -125,14 +125,6 @@
       textIn.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit(); } });
       setState('idle');
       pick = SS.ledger.picker('voice'); $('#voPick').appendChild(pick.node);
-      SS.saves.attach($('.tool-page', r), 'voice', {
-        get: function () { return hist.length ? { name: (hist[0].content || 'Voice chat').slice(0, 40) + ' (' + hist.length + ')', data: hist.slice(-60) } : null; },
-        load: function (d) {
-          if (state !== 'idle') { SS.toast('Wait until the assistant has finished.'); return; }
-          stopSpeech(); hist = d.slice(); log.textContent = ''; noteEl.textContent = '';
-          hist.forEach(function (m) { addMsg(m.role === 'user' ? 'you' : 'guide', m.content); });
-        }
-      });
     },
     onShow: function () { if (pick) pick.refresh(); },
     onHide: function () {
