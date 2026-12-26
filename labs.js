@@ -84,6 +84,8 @@
     C('Manganese dioxide', 'Compounds', '#25222a', null, { water: DOES }),
     C('Sand (silicon dioxide)', 'Compounds', '#d9bf86', null, { water: DOES, heat: ['No change', 'Silicon dioxide has a giant network of strong bonds and melts at about 1700 °C.'] }),
     C('Starch solution', 'Compounds', '#f6f4ea', 7, {}),
+    C('Green ink', 'Mixtures', '#1f9a4a', null, { chroma: ['Separate colour bands', 'Chromatography: green ink is made of yellow and blue dyes, which travel up the paper at different speeds.'] }),
+    C('Orange ink', 'Mixtures', '#ef8a1c', null, { chroma: ['Separate colour bands', 'Chromatography: orange ink is made of yellow and red dyes, which travel up the paper at different speeds.'] }),
     C('Dilute sulfuric acid', 'Acids and bases', '#eef6ee', 1),
     C('Dilute nitric acid', 'Acids and bases', '#eef6ee', 1),
     C('Lemon juice', 'Acids and bases', '#fbf3b8', 2),
@@ -93,6 +95,7 @@
 
   var ACT = { heat: '🔥 Bunsen burner', water: '🚰 Sink: add water', bath: '♨ Water bath', acid: 'Add dilute acid', cuso4: 'Add copper sulfate', ind: 'Universal indicator', scope: '🔬 Special microscope', filter: 'Filter', evap: 'Evaporate', distil: 'Distil', funnel: 'Separating funnel', magnet: 'Magnet', chroma: 'Chromatography' };
   var GEAR = { 'Beaker': 'Holds and mixes liquids.', 'Test tube': 'For small reactions.', 'Conical flask': 'Swirl without spilling.', 'Measuring cylinder': 'Measures liquid volume; read at eye level.', 'Bunsen burner': 'Open the air hole for a hot blue flame; close it for a visible yellow safety flame.', 'Tripod and gauze': 'Support a container and spread the heat.', 'Tongs': 'Hold hot things.', 'Safety goggles': 'Always protect your eyes.', 'Thermometer': 'Measures temperature.', 'Dropper': 'Adds liquid drop by drop.', 'Filter funnel': 'Used with filter paper.', 'Evaporating dish': 'Holds a solution while water evaporates.', 'Liebig condenser': 'Cools vapour during distillation.', 'Separating funnel': 'Separates liquids that do not mix.', 'Water bath': 'Gentle, even heating.', 'Sink': 'Rinsing and washing hands.', 'Microscope': 'Magnifies. Real atoms need special instruments such as a scanning tunnelling microscope.', 'Chromatography paper': 'Absorbent paper. Water climbs it and carries dyes at different speeds.', 'Magnet': 'Attracts iron, steel and nickel, so it can pull them out of a mixture.' };
+  GEAR['Chromatography paper'] = 'Absorbent paper. Water creeps up it and carries the dyes of an ink at different speeds.';
   /* from grade|title|explanation|extra for grades 7-8 */
   var LEARN = [
     '5|Elements, compounds, mixtures|An element has one kind of atom. A compound has different atoms chemically joined. A mixture is substances together but not joined.|Compounds have fixed ratios; mixtures do not.',
@@ -395,6 +398,8 @@
     'Sand and water': { t: 'mix', f: 'SiO₂ + H₂O', parts: [{ mol: 1, n: 12 }, { col: '#d9bf86', n: 10, r: 8 }], note: 'The sand grains do not dissolve, so they sit among the water molecules. A filter can catch them.' },
     'Sand and iron filings': { t: 'mix', f: 'SiO₂ + Fe', parts: [{ col: '#d9bf86', n: 12, r: 8 }, { col: '#6e6a68', lab: 'Fe', n: 8, r: 8 }], note: 'Two solids mixed together. Each keeps its own properties, so a magnet can pull out the iron.' },
     'Oil and water': { t: 'mix', layers: 1, f: 'oil + H₂O', parts: [{ col: '#e8c94f', n: 14, r: 7 }, { mol: 1, n: 14 }], note: 'Oil molecules and water molecules do not mix, so they separate into layers. Oil is less dense, so it floats.' },
+    'Green ink': { t: 'mix', f: 'dye mixture', parts: [{ col: '#1f58d6', n: 7, r: 7 }, { col: '#e0b21a', n: 7, r: 7 }], note: 'Green ink is a mixture of a blue dye and a yellow dye.' },
+    'Orange ink': { t: 'mix', f: 'dye mixture', parts: [{ col: '#d6322c', n: 7, r: 7 }, { col: '#e0b21a', n: 7, r: 7 }], note: 'Orange ink is a mixture of a red dye and a yellow dye.' },
     'Black ink': { t: 'mix', f: 'dye mixture', parts: [{ col: '#1f58d6', n: 6, r: 7 }, { col: '#e0b21a', n: 6, r: 7 }, { col: '#d6322c', n: 6, r: 7 }], note: 'Black ink is a mixture of several coloured dyes. Chromatography separates them.' }
   };
   function scope(it) {
@@ -409,48 +414,149 @@
   }
 
   function mixer(sample) {
-    var box = h('section', 'lab-mixsec'), zone = h('div', 'lab-mix'), cap = h('div', 'lab-cap'), res = h('div', 'lab-out'), held = [], T = 25, cur = null;
+    var box = h('section', 'lab-mixsec'), zone = h('div', 'lab-mix'), cap = h('div', 'lab-cap'), res = h('div', 'lab-out'), held = [], T = 25, cur = null, burn = false, lastSig = '', prods = [];
+    var CW = 340, CH = 210;
     box.appendChild(h('h3', null, 'Mixing beaker')); zone.setAttribute('data-drop', 'mix'); zone.innerHTML = iconSVG(0).replace('class="eq-svg"', 'class="eq-svg big"'); zone.appendChild(cap); var zsvg = zone.firstChild; box.appendChild(zone);
-    var lab = h('label', 'lab-heat'), sl = h('input'), read = h('strong'), cv = h('canvas');
-    sl.type = 'range'; sl.min = -273; sl.max = 4000; sl.value = 25; cv.width = 320; cv.height = 170;
+    var burner = h('div', 'mx-burner'); burner.hidden = true; burner.className = 'mx-burner on'; burner.innerHTML = '<div class="flame">' + flameHTML() + '</div>' + iconSVG(4);
+    box.appendChild(burner);
+    var lab = h('label', 'lab-heat'), sl = h('input'), read = h('strong'), cv = h('canvas'), legend = h('div', 'mx-legend');
+    sl.type = 'range'; sl.min = -273; sl.max = 4000; sl.value = 25; cv.width = CW; cv.height = CH; cv.className = 'mx-cv';
     lab.appendChild(h('span', null, 'Heat control ')); lab.appendChild(read); lab.appendChild(sl);
+    var FREEM = /^(No |Not |Nothing|They repel|More complex|Too |Dissolves|Mixes|Does not)/;
+    function results() {
+      var out = [], seen = {};
+      for (var i = 0; i < held.length; i++) for (var j = i + 1; j < held.length; j++) {
+        var r = react(held[i], held[j], T); if (!r) continue;
+        var k = r[0]; if (seen[k]) continue; seen[k] = 1; out.push({ r: r, a: held[i], b: held[j] });
+      }
+      return out;
+    }
     function show() {
-      cap.textContent = held.length ? held.map(function (i) { return i.n; }).join('  +  ') : 'Drag any two chemicals here: elements, compounds, acids or ions';
-      res.textContent = '';
-      if (held.length === 2) { var r = react(held[0], held[1], T); res.appendChild(h('h3', null, r[0])); res.appendChild(why(r[1])); res.appendChild(h('small', null, SAFE)); }
-      var rr = held.length === 2 && react(held[0], held[1], T);
-      zone.className = 'lab-mix' + (rr && !/^(No |Not |Nothing|They repel|More complex|Too |Dissolves|Mixes)/.test(rr[0]) ? ' go' : '');
-      var lastI = held[held.length - 1];
-      if (!lastI) setLiq(zsvg, null); else if (rr) setLiq(zsvg, rr[2] || lastI.c, .6, 'liquid'); else fillFor(zsvg, lastI);
+      cap.textContent = held.length ? held.map(function (i) { return i.n; }).join('  +  ') : 'Drag chemicals here (as many as you like): elements, compounds, acids or ions';
+      var rs = results(), real = rs.filter(function (x) { return !FREEM.test(x.r[0]); });
+      zone.className = 'lab-mix' + (real.length ? ' go' : '') + (burn ? ' hot' : '');
+      var sig = held.map(function (i) { return i.n; }).join('|') + '#' + rs.map(function (x) { return x.r[0]; }).join('|');
+      if (sig !== lastSig) {
+        lastSig = sig; res.textContent = '';
+        if (rs.length) {
+          if (real.length) res.appendChild(h('h3', null, real.length > 1 ? 'New substances formed' : 'New substance formed'));
+          (real.length ? real : rs.slice(0, 1)).forEach(function (x) {
+            var d = h('div', 'mx-prod'); d.appendChild(h('strong', null, x.r[0])); if (held.length > 2) d.appendChild(h('small', null, ' (' + x.a.n + ' + ' + x.b.n + ')')); d.appendChild(why(x.r[1])); res.appendChild(d);
+          });
+          if (held.length > 2) res.appendChild(h('small', null, 'Each pair of chemicals is checked separately.'));
+          res.appendChild(h('small', null, SAFE));
+        } else if (held.length === 1) res.appendChild(h('small', null, 'Add a second chemical to see what happens. You can add more, then heat the beaker over the burner.'));
+        build(real);
+      }
+      var withCol = real.filter(function (x) { return x.r[2]; });
+      if (!held.length) setLiq(zsvg, null);
+      else if (withCol.length) setLiq(zsvg, withCol[0].r[2], .6, 'liquid');
+      else if (held.length === 1) fillFor(zsvg, held[0]);
+      else {
+        var sol = held.filter(function (i) { return kindOf(i) === 'solid'; }), liq = held.filter(function (i) { return kindOf(i) === 'liquid'; });
+        var L = sol.slice(0, 1).map(function (i) { return { col: i.c, f: .1, kind: 'solid' }; }).concat(liq.slice(0, 2).map(function (i) { return { col: i.c, f: .26, kind: 'liquid' }; }));
+        if (!L.length) { var g = held.filter(function (i) { return kindOf(i) === 'gas'; })[0]; if (g) fillFor(zsvg, g); else setLiq(zsvg, null); } else setLayers(zsvg, L);
+      }
     }
-    function state() {
-      var p = cur && PT[cur.el ? cur.el[0] : cur.n];
-      return !p ? null : T < p[0] ? 'solid' : T < p[1] ? 'liquid' : 'gas';
-    }
-    function temp() { T = +sl.value; var s = state(); read.textContent = T + ' °C' + (cur ? ', ' + cur.n + (s ? ' is a ' + s : ' (particle motion only)') : ''); }
+    function temp() { T = +sl.value; read.textContent = T + ' °C' + (burn ? ' (heating over the burner)' : ''); }
     sl.oninput = function () { temp(); show(); };
-    box.appendChild(b('Empty beaker', function () { held = []; show(); }));
-    [res, lab, cv, h('small', null, 'Particle model, not to scale. Hotter particles move faster. Very high temperatures go beyond a real Bunsen burner.')].forEach(function (n) { box.appendChild(n); });
-    var ps = [], c = cv.getContext('2d');
-    for (var k = 0; k < 40; k++) ps.push({ x: 90 + (k % 8) * 20, y: 90 + Math.floor(k / 8) * 18, hx: 90 + (k % 8) * 20, hy: 90 + Math.floor(k / 8) * 18, a: k * 2.4 });
+    var bBurn = b('Place over burner', function () {
+      burn = !burn; bBurn.textContent = burn ? 'Take off burner' : 'Place over burner'; burner.hidden = !burn; temp(); show();
+      if (burn && !held.length) SS.toast('Add some chemicals first, then heat them.');
+    });
+    box.appendChild(h('div', 'mx-btns'));
+    box.lastChild.appendChild(bBurn);
+    box.lastChild.appendChild(b('Empty beaker', function () { held = []; burn = false; bBurn.textContent = 'Place over burner'; burner.hidden = true; sl.value = 25; temp(); lastSig = ''; show(); }));
+    [res, lab, cv, legend, h('small', null, 'Particle model, not to scale. Each ball is an atom or ion (the letters tell you which). Hotter particles move faster. Very high temperatures go beyond a real Bunsen burner.')].forEach(function (n) { box.appendChild(n); });
+    /* heating: warm up while on the burner, cool when taken off */
+    var heater = setInterval(function () {
+      if (!box.isConnected) { clearInterval(heater); return; }
+      var t = +sl.value, nt = t;
+      if (burn) nt = Math.min(900, t + 22); else if (t > 25 && t < 1000) nt = Math.max(25, t - 30);
+      if (nt !== t) { sl.value = nt; temp(); show(); }
+    }, 120);
+
+    /* ---- particle diagram: atoms of every chemical in the beaker ---- */
+    var groups = [], c = cv.getContext('2d'), DI = { H: 1, N: 1, O: 1, F: 1, Cl: 1, Br: 1, I: 1 };
+    function ball(lab, col, r) { return { dx: 0, dy: 0, r: r, col: col, lab: lab }; }
+    function specs(it) {          /* -> list of {atoms, bonds, w} (w = share of particles) */
+      var sp = MIC[it.n], o = [];
+      if (it.q) return [{ atoms: [ball(it.s, it.c || '#a9c6f4', 9)], w: 1 }];
+      if (it.el) {
+        var s = it.el[0], col = AC[s] || it.c || '#aab', a = [ball(s, col, 9)];
+        if (DI[s]) { a = [ball(s, col, 8), ball(s, col, 8)]; a[0].dx = -8; a[1].dx = 8; return [{ atoms: a, bonds: [[0, 1]], w: 1 }]; }
+        return [{ atoms: a, w: 1 }];
+      }
+      if (!sp) return [{ atoms: [ball(it.n.slice(0, 2), it.c || '#9fb', 10)], w: 1 }];
+      if (sp.t === 'mol') return [{ atoms: sp.a.map(function (a) { var x = ball(a[0], AC[a[0]] || '#999', Math.max(4.5, (AR[a[0]] || 14) * .5)); x.dx = a[1] * 7; x.dy = a[2] * 7; return x; }), bonds: (sp.b || []).map(function (q) { return [q[0], q[1]]; }), w: 1 }];
+      if (sp.t === 'ion') return [{ atoms: [ball(sp.c[1], AC[sp.c[0]] || '#f4a9a0', 8)], w: 1 }, { atoms: [ball(sp.a[1].length > 5 ? sp.a[1].slice(0, 5) : sp.a[1], AC[sp.a[0]] || '#a9c6f4', 9)], w: 1 }];
+      if (sp.t === 'big') {
+        var at = [], ks = Object.keys(sp.atoms), idx = 0; ks.forEach(function (k) { for (var q = 0; q < Math.min(3, Math.ceil(sp.atoms[k] / 4)); q++) at.push(ball(k, AC[k] || '#999', Math.max(4.5, (AR[k] || 14) * .5))); });
+        at.forEach(function (x, i) { var an = i / at.length * 6.283; x.dx = Math.cos(an) * 11; x.dy = Math.sin(an) * 11; });
+        var bd = []; for (var i = 0; i < at.length; i++) bd.push([i, (i + 1) % at.length]);
+        return [{ atoms: at, bonds: bd, w: 1 }];
+      }
+      sp.parts.forEach(function (pt) {
+        var w = Math.max(.4, pt.n / 8);
+        if (pt.mol) { var m = MIC.Water; o.push({ atoms: m.a.map(function (a) { var x = ball(a[0], AC[a[0]] || '#999', Math.max(4.5, (AR[a[0]] || 14) * .5)); x.dx = a[1] * 7; x.dy = a[2] * 7; return x; }), bonds: [[0, 1], [0, 2]], w: w }); }
+        else o.push({ atoms: [ball(pt.lab || '', pt.col, Math.min(9, (pt.r || 8) * .95))], w: w });
+      });
+      return o;
+    }
+    function stateOf(it) {
+      var p = PT[it.el ? it.el[0] : it.n]; if (p) return T < p[0] ? 'solid' : T < p[1] ? 'liquid' : 'gas';
+      var k = kindOf(it); return k === 'solid' && T > 600 ? 'liquid' : k;
+    }
+    function prodState(t) { return /gas|bubbles|fizz|hydrogen|carbon dioxide|chlorine|oxygen|vapour|steam/i.test(t) ? 'gas' : /precipitate|solid|crystal|powder/i.test(t) ? 'solid' : 'liquid'; }
+    function build(real) {
+      groups = []; legend.textContent = '';
+      var per = held.length ? Math.max(2, Math.floor(16 / held.length)) : 0, keep = real.length ? Math.ceil(per * .6) : per, slot = 0;
+      function push(sp, n, st, it, col) {
+        for (var i = 0; i < n; i++) groups.push({ sp: sp, it: it, st: st, x: 30 + Math.random() * (CW - 60), y: 30 + Math.random() * (CH - 60), a: Math.random() * 6.28, hx: 24 + (slot % 9) * 36, hy: CH - 18 - Math.floor(slot / 9) * 32, prod: col });
+      }
+      held.forEach(function (it) {
+        var ss = specs(it), tot = ss.reduce(function (a, x) { return a + x.w; }, 0);
+        ss.forEach(function (sp) { push(sp, Math.max(1, Math.round(keep * sp.w / Math.max(1, tot / ss.length))), null, it); });
+        var chip = h('span', 'mx-chip'); chip.innerHTML = '<i style="background:' + (it.c || '#9ab') + '"></i>'; chip.appendChild(document.createTextNode(it.n)); legend.appendChild(chip);
+      });
+      real.forEach(function (x) {
+        var t = x.r[0], m = t.split(': '), lab = (m[1] || '').replace(/ gas$/, ''); if (/carbon dioxide/i.test(t)) lab = 'CO₂'; else if (/hydrogen/i.test(t) && !m[1]) lab = 'H₂'; if (lab.length > 5) lab = ''; var col = x.r[2] || '#b266ff';
+        push({ atoms: [ball(lab, col, 11)], w: 1, newp: true }, Math.max(3, Math.ceil(per * held.length * .35)), prodState(t), null, col);
+        var chip = h('span', 'mx-chip new'); chip.innerHTML = '<i style="background:' + col + '"></i>'; chip.appendChild(document.createTextNode('NEW: ' + (m[1] || t))); legend.appendChild(chip);
+      });
+      groups.forEach(function (g, i) { g.hx = 24 + (i % 9) * 36; g.hy = CH - 18 - Math.floor(i / 9) * 32; });
+    }
     requestAnimationFrame(function tick() {
       if (!cv.isConnected) return;
-      var s = state() || 'gas', v = Math.sqrt((T + 273) / 298), col = cur && cur.c || '#4a8cff';
-      c.clearRect(0, 0, 320, 170);
-      ps.forEach(function (p) {
-        if (s === 'solid') { p.x = p.hx + (Math.random() - .5) * v * 3; p.y = p.hy + (Math.random() - .5) * v * 3; }
+      var v = Math.min(3.2, Math.sqrt(Math.max(0, T + 273) / 298) * 1.1);
+      c.clearRect(0, 0, CW, CH); c.lineWidth = 1; c.font = 'bold 9px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      if (!groups.length) { c.fillStyle = '#7a8da0'; c.font = '13px sans-serif'; c.fillText('Add chemicals to see their atoms move', CW / 2, CH / 2); }
+      groups.forEach(function (g) {
+        var s = g.st || stateOf(g.it);
+        if (s === 'solid') { g.x = g.hx + (Math.random() - .5) * v * 2.5; g.y = g.hy + (Math.random() - .5) * v * 2.5; }
         else {
-          p.a += (Math.random() - .5) * .4; p.x += Math.cos(p.a) * v; p.y += Math.sin(p.a) * v;
-          var top = s === 'liquid' ? 95 : 7;
-          if (p.x < 7 || p.x > 313) { p.a = 3.1416 - p.a; p.x = Math.max(7, Math.min(313, p.x)); }
-          if (p.y < top || p.y > 163) { p.a = -p.a; p.y = Math.max(top, Math.min(163, p.y)); }
+          g.a += (Math.random() - .5) * .45; g.x += Math.cos(g.a) * v * (s === 'gas' ? 1.3 : .8); g.y += Math.sin(g.a) * v * (s === 'gas' ? 1.3 : .8);
+          var top = s === 'liquid' ? CH * .42 : 16, m = 20;
+          if (g.x < m || g.x > CW - m) { g.a = 3.1416 - g.a; g.x = Math.max(m, Math.min(CW - m, g.x)); }
+          if (g.y < top || g.y > CH - 16) { g.a = -g.a; g.y = Math.max(top, Math.min(CH - 16, g.y)); }
         }
-        c.beginPath(); c.arc(p.x, p.y, 7, 0, 6.3); c.fillStyle = col; c.fill(); c.strokeStyle = '#555'; c.stroke();
+        var A = g.sp.atoms;
+        c.strokeStyle = '#4d5560'; c.lineWidth = 3;
+        (g.sp.bonds || []).forEach(function (q) { c.beginPath(); c.moveTo(g.x + A[q[0]].dx, g.y + A[q[0]].dy); c.lineTo(g.x + A[q[1]].dx, g.y + A[q[1]].dy); c.stroke(); });
+        A.forEach(function (a) {
+          c.beginPath(); c.arc(g.x + a.dx, g.y + a.dy, a.r, 0, 6.3); c.fillStyle = a.col; c.fill();
+          c.lineWidth = g.sp.newp ? 2.5 : 1; c.strokeStyle = g.sp.newp ? '#7a1fd1' : '#0006'; c.stroke();
+          if (a.lab && a.r >= 6) { c.fillStyle = ink(/^#[0-9a-f]{6}$/i.test(a.col) ? a.col : '#888888'); c.fillText(a.lab, g.x + a.dx, g.y + a.dy + .5); }
+        });
       });
       requestAnimationFrame(tick);
     });
     show(); temp();
-    return { el: box, watch: function (it) { cur = it; temp(); }, add: function (it) { if (held.length > 1) held = []; held.push(it); if (!it.q) cur = it; temp(); show(); } };
+    return { el: box, watch: function (it) { cur = it; temp(); }, add: function (it) {
+      if (held.indexOf(it) > -1) { SS.toast(it.n + ' is already in the beaker.'); return; }
+      if (held.length >= 6) { SS.toast('The beaker is full (6 chemicals). Empty it to start again.'); return; }
+      held.push(it); if (!it.q) cur = it; lastSig = ''; temp(); show();
+    } };
   }
 
   /* Line drawings, 60 x 80, in the same order as GEAR */
@@ -477,12 +583,26 @@
     , { x: '<rect x="18" y="8" width="24" height="64" rx="2" fill="#f4efe2" stroke="#8c8574" stroke-width="2.5"/><path d="M18 56H42" stroke="#555" stroke-dasharray="3 2"/><circle cx="26" cy="56" r="3" fill="#222"/><circle cx="34" cy="56" r="3" fill="#2a9d4a"/>' },
     { x: '<path d="M12 70V34a18 18 0 0 1 36 0V70H38V34a8 8 0 0 0-16 0V70Z" fill="#d7263d" stroke="#46525e" stroke-width="2.5"/><rect x="12" y="56" width="10" height="14" fill="#dfe3e8"/><rect x="38" y="56" width="10" height="14" fill="#dfe3e8"/>' }
   ];
+  ART.push({ x: '<rect x="18" y="4" width="24" height="72" rx="1.5" fill="#fffdf5" stroke="#c8bea0" stroke-width="2"/><path d="M18 60H42" stroke="#666" stroke-width="1.6" stroke-dasharray="3 2"/><circle cx="25" cy="60" r="2.4" fill="#222"/><circle cx="35" cy="60" r="2.4" fill="#1f9a4a"/>' });
+  function fixCol(col, kind) { return /^#[0-9a-f]{6}$/i.test(col) && ink(col) === '#111' && parseInt(col.slice(1), 16) > 0xe6e6e6 ? (kind === 'solid' ? '#dde2e8' : '#cfe7f8') : col; }
+  function setLayers(svg, L) {
+    if (!svg || !svg.getAttribute('data-box')) return;
+    var rs = svg.querySelectorAll('.liq'), cap = svg.querySelector('.cap'), bx = svg.getAttribute('data-box').split(' ').map(Number), y = bx[1] + bx[3];
+    for (var i = 0; i < rs.length; i++) {
+      var r = rs[i], l = L[i];
+      if (!l || l.f <= 0.001) { r.setAttribute('height', 0); r.setAttribute('width', 0); continue; }
+      var hh = bx[3] * l.f; y -= hh;
+      r.setAttribute('x', bx[0] - 3); r.setAttribute('width', bx[2] + 6); r.setAttribute('y', y); r.setAttribute('height', hh + (i === 0 ? 3 : 0.6));
+      r.setAttribute('fill', fixCol(l.col, l.kind)); r.setAttribute('fill-opacity', l.kind === 'gas' ? 0.28 : 0.94);
+    }
+    if (L[0] && L[0].kind === 'solid' && L[0].f > 0.001) { var t0 = bx[1] + bx[3] - bx[3] * L[0].f; cap.setAttribute('cx', bx[0] + bx[2] / 2); cap.setAttribute('cy', t0); cap.setAttribute('rx', bx[2] * 0.42); cap.setAttribute('ry', 5); cap.setAttribute('fill', fixCol(L[0].col, 'solid')); } else cap.setAttribute('rx', 0);
+  }
   function iconSVG(i, pre) {
     var a = ART[i], id = 'cp' + (++ARTN), o = '<svg class="eq-svg" viewBox="-2 0 64 80" aria-hidden="true"' + (a.box ? ' data-box="' + a.box.join(' ') + '"' : '') + '>';
     if (a.d) {
       o += '<defs><clipPath id="' + id + '"><path d="' + a.d + '"/></clipPath></defs>';
       o += '<path d="' + a.d + '" fill="' + (a.gf || 'rgba(235,246,255,.55)') + '"/>';
-      o += '<g clip-path="url(#' + id + ')"><rect class="liq" x="0" y="80" width="0" height="0" fill="none"/><ellipse class="cap" cx="0" cy="0" rx="0" ry="0"/></g>';
+      o += '<g clip-path="url(#' + id + ')"><rect class="liq" x="0" y="80" width="0" height="0" fill="none"/><rect class="liq" x="0" y="80" width="0" height="0" fill="none"/><rect class="liq" x="0" y="80" width="0" height="0" fill="none"/><ellipse class="cap" cx="0" cy="0" rx="0" ry="0"/></g>';
       o += '<path d="' + a.o + '" fill="none" stroke="' + (a.gs || GS) + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
       o += '<path d="M' + (a.box[0] + 4) + ' ' + (a.box[1] + 6) + 'V' + (a.box[1] + a.box[3] * .6) + '" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".7" fill="none"/>';
     }
@@ -492,6 +612,7 @@
   function setLiq(svg, col, frac, kind) {
     if (!svg || !svg.getAttribute('data-box')) return;
     var liq = svg.querySelector('.liq'), cap = svg.querySelector('.cap'); if (!liq) return;
+    [].forEach.call(svg.querySelectorAll('.liq'), function (r, k) { if (k) { r.setAttribute('height', 0); r.setAttribute('width', 0); } });
     if (!col) { liq.setAttribute('height', 0); liq.setAttribute('width', 0); cap.setAttribute('rx', 0); return; }
     if (/^#[0-9a-f]{6}$/i.test(col) && ink(col) === '#111' && parseInt(col.slice(1), 16) > 0xe6e6e6) col = kind === 'solid' ? '#dde2e8' : '#cfe7f8';
     var bx = svg.getAttribute('data-box').split(' ').map(Number), hh = bx[3] * frac, top = bx[1] + bx[3] - hh;
@@ -505,7 +626,7 @@
     if ((it.el && /^(Hg|Br)$/.test(it.el[0])) || it.g === 'Acids and bases' || (it.g === 'Mixtures' && it.n !== 'Sand and iron filings') || /^(Water|Ethanol \(alcohol\)|Hydrogen peroxide|Starch solution)$/.test(it.n)) return 'liquid';
     return 'solid';
   }
-  function fillFor(svg, it, col) { var k = kindOf(it); setLiq(svg, col || it.c || '#9fd0f5', k === 'solid' ? 0.2 : k === 'gas' ? 1 : 0.55, k); }
+  function fillFor(svg, it, col) { if (it.n === 'Oil and water') return setLayers(svg, [{ col: '#6fbdf0', f: 0.3, kind: 'liquid' }, { col: '#f5c518', f: 0.24, kind: 'liquid' }]); var k = kindOf(it); setLiq(svg, col || it.c || '#9fd0f5', k === 'solid' ? 0.2 : k === 'gas' ? 1 : 0.55, k); }
   function flameHTML() { return '<svg viewBox="0 0 28 60" aria-hidden="true"><path class="fo" d="M14 1C24 22 27 38 14 58C1 38 4 22 14 1Z"/><path class="fi" d="M14 26C19 36 20 46 14 56C8 46 9 36 14 26Z"/></svg>'; }
 
   /* ---- The Study Hall (theory) ---- */
@@ -738,15 +859,14 @@
     k.onclick = function (ev) { var q = tapXY(k, ev); if (ph || dots.length > 1 || q[0] < 140 || q[0] > 220 || q[1] < 110 || q[1] > 185) return; dots.push(Math.max(150, Math.min(210, q[0]))); say(dots.length + ' of 2 spots placed', dots.length < 2 ? 'The first spot is black ink. Now place a second spot to compare.' : 'The second spot is green marker. Both start on the same line so the distances can be compared.'); };
     return rigBox('Chromatography', [b('Chromatography instructions', function () { ins.hidden = !ins.hidden; }), ins, k, dip, b('Reset', function () { dots = []; ph = 0; msg.textContent = ''; }), msg]);
   }
-  var RIGS = [['funnel', ['Separating funnel', 'Beaker'], rigFunnel], ['chroma', ['Chromatography paper'], rigChroma],
-    ['filter', ['Filter funnel', 'Beaker'], function () { return rigScene(0, 'Pour in the sand and water', 'The sand stays on the paper; the clean water drips through.'); }],
+  var RIGS = [
     ['evap', ['Evaporating dish', 'Bunsen burner'], function () { return rigScene(1, 'Heat the dish', 'Water escapes as vapour and white salt crystals are left behind.'); }],
     ['distil', ['Liebig condenser', 'Bunsen burner', 'Beaker'], function () { return rigScene(2, 'Heat the flask', 'The vapour cools in the condenser and drips into the beaker as pure water.'); }],
     ['magnet', ['Magnet'], function () { return rigScene(3, 'Lower the magnet', 'The magnet lifts the iron and leaves the sand.'); }]];
   function syncRigs(host, names, cache) {
     host.textContent = ''; var n = 0;
     RIGS.forEach(function (r) { if (r[1].every(function (x) { return names.indexOf(x) > -1; })) { cache[r[0]] = cache[r[0]] || r[2](); host.appendChild(cache[r[0]]); n++; } else delete cache[r[0]]; });
-    if (!n) host.appendChild(h('p', 'lab-hint', 'Build a setup on your workdesk: Separating funnel + Beaker · Chromatography paper · Filter funnel + Beaker · Evaporating dish + Bunsen burner · Liebig condenser + Bunsen burner + Beaker · Magnet.'));
+    if (!n) host.appendChild(h('p', 'lab-hint', 'More setups to try from the desk: Evaporating dish + Bunsen burner · Liebig condenser + Bunsen burner + Beaker · Magnet.'));
   }
   function quiz(Q, opts, intro) {
     var i = 0, out = h('div'), bt = h('div'), lab = h('strong');
@@ -797,6 +917,324 @@
     box.appendChild(nav); box.appendChild(body); show(first[0], first[1]); return box;
   }
 
+  /* ================= Workdesk: interactive equipment ================= */
+  var CAP = { 'Beaker': 250, 'Test tube': 20, 'Conical flask': 250, 'Measuring cylinder': 100, 'Filter funnel': 100, 'Evaporating dish': 60, 'Separating funnel': 150 };
+  var WATER = '#6fbdf0', OIL = '#f5c518';
+  var INKS = {
+    'Black ink': { col: '#222', dyes: [['yellow', '#f2c230', 0.78], ['red', '#d6322c', 0.56], ['blue', '#1f58d6', 0.33]] },
+    'Green ink': { col: '#1f9a4a', dyes: [['yellow', '#f2c230', 0.78], ['blue', '#1f58d6', 0.33]] },
+    'Orange ink': { col: '#ef8a1c', dyes: [['yellow', '#f2c230', 0.78], ['red', '#d6322c', 0.56]] }
+  };
+  function total(c) { return c.L.reduce(function (a, l) { return a + l.amt; }, 0); }
+  function addLayer(c, l) {
+    var ex = c.L.filter(function (x) { return x.name === l.name; })[0];
+    if (ex) { ex.amt += l.amt; if (l.solute) { ex.solute = ex.solute || { name: l.solute.name, amt: 0 }; ex.solute.amt += l.solute.amt; } return; }
+    if (l.kind === 'solid') c.L.unshift(l);
+    else if (l.name === 'Oil') c.L.push(l);
+    else { var oi = -1; c.L.forEach(function (x, i) { if (x.name === 'Oil' && oi < 0) oi = i; }); if (oi < 0) c.L.push(l); else c.L.splice(oi, 0, l); }
+  }
+  function layersOf(it, cap) {
+    if (it.n === 'Oil and water') return [{ name: 'Water', col: WATER, amt: cap * 0.24, kind: 'liquid' }, { name: 'Oil', col: OIL, amt: cap * 0.18, kind: 'liquid' }];
+    if (it.n === 'Sand and water') return [{ name: 'Sand', col: '#c9a36a', amt: cap * 0.06, kind: 'solid' }, { name: 'Water', col: WATER, amt: cap * 0.24, kind: 'liquid' }];
+    if (it.n === 'Salt water') return [{ name: 'Salt water', col: '#8fd0f5', amt: cap * 0.24, kind: 'liquid', solute: { name: 'Salt', amt: cap * 0.03 } }];
+    var k = kindOf(it);
+    if (k === 'gas') return [];
+    if (it.n === 'Water') return [{ name: 'Water', col: WATER, amt: cap * 0.24, kind: 'liquid' }];
+    if (k === 'liquid') return [{ name: it.n, col: it.c, amt: cap * 0.22, kind: 'liquid' }];
+    return [{ name: it.n, col: it.c, amt: cap * 0.06, kind: 'solid' }];
+  }
+  function paintC(c, svg) { if (svg) setLayers(svg, c.L.map(function (l) { return { col: l.col, f: Math.min(1, Math.max(l.kind === 'solid' ? 0.07 : 0.02, l.amt / c.cap)), kind: l.kind }; })); }
+  var SLOTS = {
+    top: { t: 'Clamp (upper)', allow: ['Separating funnel', 'Filter funnel'] },
+    bottom: { t: 'Underneath', allow: ['Beaker', 'Conical flask', 'Evaporating dish', 'Test tube', 'Measuring cylinder'] },
+    heat: { t: 'Over the burner', allow: ['Beaker', 'Conical flask', 'Evaporating dish', 'Test tube'] },
+    chroma: { t: 'Chromatography', allow: ['Chromatography paper'] }
+  };
+  var INTRO = {
+    'Separating funnel': 'A separating funnel separates two liquids that do not mix. Add "Oil and water", put a beaker underneath, then tap the orange tap.',
+    'Filter funnel': 'A filter funnel holds filter paper. Add "Sand and water" and put a beaker underneath to catch the filtrate.',
+    'Chromatography paper': 'Press "Chromatography Instructions" to see the steps, then tap the paper to put two ink dots on the pencil line.'
+  };
+
+  function workdesk(env) {
+    var el = h('section', 'wd'), say = h('div', 'wd-say'), st = { top: null, bottom: null, heat: null, chroma: null }, cells = {}, lit = false, last = performance.now();
+    el.appendChild(h('h3', null, 'Workdesk'));
+    el.appendChild(h('p', 'hint', 'Tap an empty slot to choose equipment, or drag it from the shelf. Try: separating funnel in the upper clamp, a beaker underneath, then tap the funnel’s orange tap.'));
+    var row = h('div', 'wd-row');
+    function say_(t) { say.textContent = t; }
+    function gearByName(n) { var ks = Object.keys(GEAR); return { n: n, i: ks.indexOf(n), gear: true }; }
+    function cell(n) { var c = h('div', 'wd-slot'); c.setAttribute('data-drop', 'slot'); c.setAttribute('data-slot', n); cells[n] = c; renderSlot(n); return c; }
+    var stand = h('div', 'wd-card wd-stand'); stand.appendChild(h('h4', null, 'Retort stand')); stand.appendChild(cell('top')); stand.appendChild(cell('bottom'));
+    var heat = h('div', 'wd-card wd-heat'); heat.appendChild(h('h4', null, 'Heating'));
+    heat.appendChild(cell('heat'));
+    var fl = h('i', 'flame'); fl.innerHTML = flameHTML(); heat.appendChild(fl);
+    var bu = h('i', 'burner'); bu.innerHTML = iconSVG(4); heat.appendChild(bu);
+    var lightB = b('Light burner', function () { toggleLit(); }), tempEl = h('small', 'wd-temp', '');
+    heat.appendChild(lightB); heat.appendChild(tempEl);
+    var chroma = h('div', 'wd-card wd-chroma'); chroma.appendChild(h('h4', null, 'Chromatography')); chroma.appendChild(cell('chroma'));
+    row.appendChild(stand); row.appendChild(heat); row.appendChild(chroma);
+    el.appendChild(row); el.appendChild(say);
+    say.setAttribute('aria-live', 'polite');
+
+    function toggleLit() {
+      var s = st.heat;
+      if (!lit && s && s.L.some(function (l) { return /Ethanol/.test(l.name); })) { say_('Ethanol vapour is flammable and would catch fire! Never heat ethanol over a flame. Use the water bath instead.'); return; }
+      lit = !lit; heat.classList.toggle('on', lit); lightB.textContent = lit ? 'Turn off burner' : 'Light burner';
+      if (lit) say_(s ? 'The burner is lit. Watch the temperature: water boils at 100 °C.' : 'The burner is lit. Put a beaker, flask or evaporating dish over it (the “Over the burner” slot).');
+    }
+    function renderSlot(n) {
+      var c = cells[n], s = st[n]; c.textContent = ''; c.className = 'wd-slot' + (s ? '' : ' empty');
+      if (!s) {
+        var addB = b('＋ ' + SLOTS[n].t, function () { menu.hidden = !menu.hidden; }, 'ghost'), menu = h('div', 'wd-menu'); menu.hidden = true;
+        SLOTS[n].allow.forEach(function (name) { menu.appendChild(b(name, function () { place(gearByName(name), n); }, 'ghost')); });
+        c.appendChild(addB); c.appendChild(menu); c.appendChild(h('small', null, 'Empty slot'));
+        return;
+      }
+      if (s.chroma) return chromaView(n);
+      var head = h('div', 'wd-head'); head.appendChild(h('strong', null, s.g.n));
+      var rm = b('✕', function () { remove(n); }, 'ghost'); rm.setAttribute('aria-label', 'Remove ' + s.g.n); head.appendChild(rm);
+      var wrap = h('div', 'wd-eq'); wrap.innerHTML = iconSVG(s.g.i); s.svg = wrap.firstChild; s.wrap = wrap;
+      if (n === 'top') { s.stream = h('u', 'wd-stream'); wrap.appendChild(s.stream); }
+      if (s.g.n === 'Separating funnel') {
+        var tap = h('button', 'wd-tap'); tap.type = 'button'; tap.title = 'Tap (notch): open or close'; tap.setAttribute('aria-label', 'Tap: open or close');
+        tap.addEventListener('click', function (e) { e.stopPropagation(); toggleTap(n); }); wrap.appendChild(tap); s.tapBtn = tap;
+      }
+      if (n === 'heat') { wrap.appendChild(h('u', 'wd-bub')); }
+      c.appendChild(head); c.appendChild(wrap);
+      var r = h('div', 'wd-btns'); r.appendChild(b('Add selected chemical', function () { add(n); })); r.appendChild(b('Empty it', function () { s.L = []; s.items = []; s.temp = 25; paintC(s, s.svg); }));
+      c.appendChild(r); s.note = h('small'); c.appendChild(s.note); paintC(s, s.svg);
+    }
+    function remove(n) { st[n] = null; renderSlot(n); if (n === 'heat' && lit) { toggleLit(); } }
+    function place(g, n) {
+      if (SLOTS[n].allow.indexOf(g.n) < 0) { say_('That does not go there. “' + SLOTS[n].t + '” takes: ' + SLOTS[n].allow.join(', ') + '.'); return false; }
+      if (st[n]) { say_('That slot is in use. Remove the equipment first with the ✕ button.'); return false; }
+      st[n] = n === 'chroma' ? { g: g, chroma: newChroma() } : { g: g, cap: CAP[g.n] || 100, L: [], items: [], tap: false, temp: 25 };
+      renderSlot(n); say_(INTRO[g.n] || (g.n + ' is on the workdesk. Tap it, or use “Add selected chemical”.')); return true;
+    }
+    function autoPlace(g) {
+      if (g.n === 'Chromatography paper') return place(g, 'chroma');
+      if (g.n === 'Separating funnel' || g.n === 'Filter funnel') { if (!st.top) return place(g, 'top'); say_('The upper clamp is full. Remove what is there first.'); return true; }
+      if (st.top && !st.bottom && SLOTS.bottom.allow.indexOf(g.n) > -1) return place(g, 'bottom');
+      return false;
+    }
+    var FREE = /^(No |Not |Nothing|They repel|More complex|Too |Dissolves|Mixes|Does not)/;
+    function add(n, it) {
+      var s = st[n]; it = it || env.cur();
+      if (!s || s.chroma) return;
+      if (!it) { say_('Tap a chemical on the shelf first.'); return; }
+      if (it.q) { say_('Ions only work in the mixing beaker.'); return; }
+      var ls = layersOf(it, s.cap);
+      if (!ls.length) { say_('A gas would just escape from an open container.'); return; }
+      var add_ = ls.reduce(function (a, l) { return a + l.amt; }, 0);
+      if (total(s) + add_ > s.cap * 1.001) { say_('It is full.'); return; }
+      var prev = s.items[s.items.length - 1]; s.items.push(it);
+      var plain = s.g.n !== 'Separating funnel' && s.g.n !== 'Filter funnel', done = false;
+      if (plain && prev) {
+        var rr = react(prev, it, s.temp || 25);
+        if (rr && rr[2] && !FREE.test(rr[0])) {
+          var liq = 0; s.L = s.L.filter(function (l) { if (l.kind === 'liquid') { liq += l.amt; return false; } return true; });
+          liq += ls.filter(function (l) { return l.kind === 'liquid'; }).reduce(function (a, l) { return a + l.amt; }, 0);
+          addLayer(s, { name: rr[0], col: rr[2], amt: Math.max(liq, s.cap * 0.1), kind: 'liquid' });
+          say_(rr[0] + '. ' + rr[1]); done = true;
+        } else if (rr && rr[0] !== 'Not in this lab yet') say_(rr[0] + '. ' + rr[1]);
+      }
+      if (!done) ls.forEach(function (l) { addLayer(s, JSON.parse(JSON.stringify(l))); });
+      paintC(s, s.svg);
+      if (s.g.n === 'Separating funnel' && it.n === 'Oil and water') say_('Oil and water do not mix. Oil is less dense than water, so it floats as a yellow layer on top of the blue water. Put a beaker underneath and open the tap to run the water off.');
+      if (s.g.n === 'Filter funnel') { s.filtering = true; say_('The liquid soaks through the filter paper. The solid is too big to pass through and stays behind.'); }
+    }
+    /* separating funnel */
+    function toggleTap(n) {
+      var s = st[n]; if (!s) return;
+      if (s.tap) return closeTap(n);
+      if (!st.bottom) { say_('Put a beaker under the funnel first, otherwise the liquid would spill on the desk.'); return; }
+      if (!s.L.length) { say_('The funnel is empty. Add “Oil and water” first.'); return; }
+      s.tap = true; s.warned = false; s.nearSaid = false; s.lastWater = false; s.tapBtn.classList.add('open'); say_('Tap open. The denser liquid sits at the bottom, so it leaves first. Close the tap when the boundary reaches the tap.');
+    }
+    function closeTap(n) {
+      var s = st[n]; if (!s) return; s.tap = false; s.tapBtn.classList.remove('open'); if (s.stream) s.stream.style.opacity = 0;
+      var v = st.bottom; if (!v) return;
+      var vO = v.L.some(function (x) { return x.name === 'Oil'; }), vW = v.L.some(function (x) { return x.name === 'Water'; }), fO = s.L.some(function (x) { return x.name === 'Oil'; }), fW = s.L.some(function (x) { return x.name === 'Water'; });
+      var oilIn = 0; v.L.forEach(function (x) { if (x.name === 'Oil') oilIn += x.amt; });
+      if (vW && fO && !fW && oilIn < s.cap * 0.012) say_('Well done! The water is in the beaker and the oil is still in the funnel. This works because oil and water are immiscible (they do not mix) and water is denser, so it settles at the bottom and can be run off first.');
+      else if (vO && vW && oilIn >= s.cap * 0.012) say_('The oil and water have mixed again in the beaker. Next time close the tap as soon as the blue layer is gone.');
+      else if (vW && !vO && fW) say_('Some water is still in the funnel. Open the tap again to run the rest off.');
+    }
+    function drainStep(n) {
+      var s = st[n]; if (!s || !s.tap) return;
+      var v = st.bottom; if (!v) { closeTap(n); return; }
+      var l = s.L[0]; if (!l) { closeTap(n); say_('The funnel is empty.'); return; }
+      var rate = s.cap * 0.005, nxt = s.L[1], zone = s.cap * 0.05;
+      /* slow right at the boundary so it is easy to close in time */
+      if (nxt && l.amt < zone) { rate *= Math.max(0.07, l.amt / zone); if (!s.nearSaid) { s.nearSaid = true; say_('Almost there! The flow is slowing down. Close the tap when the blue water is gone.'); } }
+      else if (l.name === 'Oil' && s.lastWater && l.amt > s.lastOil - s.cap * 0.03) rate *= 0.07;
+      if (!nxt && l.name === 'Water') s.lastWater = false;
+      var amt = Math.min(l.amt, rate);
+      if (total(v) + amt > v.cap) { closeTap(n); say_('The beaker is full.'); return; }
+      if (nxt && l.name === 'Water' && l.amt - amt <= 0.0001) { s.lastWater = true; s.lastOil = nxt.amt; }
+      var outL = { name: l.name, col: l.col, amt: amt, kind: l.kind };
+      if (l.solute) { var sv = l.solute.amt * (amt / l.amt); l.solute.amt -= sv; outL.solute = { name: l.solute.name, amt: sv }; }
+      l.amt -= amt; addLayer(v, outL); s.stream.style.background = l.col; s.stream.style.opacity = 1;
+      if (l.amt <= 0.0001) s.L.shift();
+      if (l.name === 'Oil' && !s.warned) { s.warned = true; say_('Oil is now running into the beaker too! Close the tap as soon as the blue layer is gone.'); }
+      paintC(s, s.svg); paintC(v, v.svg);
+    }
+    /* filter funnel */
+    function filterStep(n) {
+      var s = st[n]; if (!s || s.g.n !== 'Filter funnel' || !s.filtering) return;
+      var l = s.L.filter(function (x) { return x.kind === 'liquid'; })[0];
+      if (!l) {
+        s.filtering = false; s.stream.style.opacity = 0;
+        var sand = s.L.some(function (x) { return x.name === 'Sand'; }), salt = s.items.some(function (i) { return i.n === 'Salt water'; });
+        if (sand) say_('Filtration finished. The sand (the residue) is left in the filter paper and clear water (the filtrate) is in the beaker. The sand particles are too big to pass through the tiny holes in the paper.');
+        else if (salt) say_('The salt water passed straight through! Dissolved salt particles are tiny, so a filter cannot separate them. To get the salt back you need evaporation (use the burner and an evaporating dish).');
+        return;
+      }
+      var v = st.bottom; if (!v) { s.stream.style.opacity = 0; if (!s.nov) { s.nov = true; say_('Put a beaker under the funnel to catch the filtrate.'); } return; }
+      s.nov = false;
+      var amt = Math.min(l.amt, s.cap * 0.0022);
+      if (total(v) + amt > v.cap) { s.filtering = false; say_('The beaker is full.'); return; }
+      var o = { name: l.name, col: l.col, amt: amt, kind: 'liquid' };
+      if (l.solute) { var sv = l.solute.amt * (amt / l.amt); l.solute.amt -= sv; o.solute = { name: l.solute.name, amt: sv }; }
+      l.amt -= amt; addLayer(v, o); if (l.amt <= 0.0001) s.L.splice(s.L.indexOf(l), 1);
+      s.stream.style.background = l.col; s.stream.style.opacity = 0.85; paintC(s, s.svg); paintC(v, v.svg);
+    }
+    /* heating */
+    function heatStep() {
+      var s = st.heat; if (!s || s.chroma) { tempEl.textContent = ''; return; }
+      var liq = s.L.filter(function (x) { return x.kind === 'liquid'; });
+      if (lit) s.temp = Math.min(liq.length ? 100 : 300, s.temp + 1.4); else s.temp = Math.max(25, s.temp - 0.8);
+      tempEl.textContent = Math.round(s.temp) + ' °C';
+      var boil = lit && liq.length && s.temp >= 99; s.wrap.classList.toggle('boil', !!boil);
+      if (!boil) return;
+      var rate = s.cap * 0.0028 / liq.length;
+      liq.forEach(function (l) {
+        var amt = Math.min(l.amt, rate);
+        if (l.solute) { var sv = l.solute.amt * (amt / l.amt); l.solute.amt -= sv; addLayer(s, { name: l.solute.name + ' crystals', col: '#f4f4f4', amt: sv, kind: 'solid' }); }
+        l.amt -= amt;
+      });
+      s.L = s.L.filter(function (l) { return !(l.kind === 'liquid' && l.amt <= 0.0001); });
+      paintC(s, s.svg);
+      if (!s.L.some(function (l) { return l.kind === 'liquid'; }) && !s.done) {
+        s.done = true;
+        say_(s.L.some(function (l) { return /crystals/.test(l.name); }) ? 'All the water has evaporated and the salt crystals are left behind. Evaporation separates a dissolved solid from its solvent: the water turned to steam, but the salt cannot evaporate.' : 'The liquid has boiled away.');
+      } else if (!s.said) { s.said = true; say_('The water is boiling at 100 °C. Bubbles of water vapour rise from the liquid and escape as steam.'); }
+    }
+    /* chromatography */
+    var PW = 80, PX = 60, PH = 230, PL = 176, WS = 204, CW = 200, CH = 316;
+    function newChroma() { return { dots: [], water: false, lift: -70, p: 0, run: false, done: false, speed: 1, inks: ['Black ink', 'Green ink'] }; }
+    function instr() {
+      var m = SS.modal ? SS.modal('Chromatography instructions') : null; if (!m) return;
+      var ol = h('ol');
+      ['Draw a pencil line about 2 cm from the bottom of the paper. Use pencil, because pencil does not dissolve (pen ink would run).',
+        'Tap the paper twice on the line to place two ink dots. Choose which ink each dot is.',
+        'Pour a little water into the beaker. The water level must stay BELOW the pencil line, or the ink would dissolve into the beaker.',
+        'Lower the paper into the beaker (drag it down or press “Lower the paper”) so only the bottom edge touches the water.',
+        'Watch. Water climbs the paper (capillary action), dissolves the dyes and carries them up. Dyes that dissolve well and cling less to the paper travel further.',
+        'Before the water reaches the top, mark the solvent front. Measure how far each dye moved and work out Rf = distance moved by dye ÷ distance moved by water.'
+      ].forEach(function (t) { ol.appendChild(h('li', null, t)); });
+      m.body.appendChild(ol); m.body.appendChild(h('p', 'lab-warn', SAFE)); m.body.appendChild(b('Got it', m.close, ''));
+    }
+    function chromaView(n) {
+      var s = st[n], ch = s.chroma, c = cells[n];
+      var head = h('div', 'wd-head'); head.appendChild(h('strong', null, 'Chromatography paper')); var rm = b('✕', function () { remove(n); }, 'ghost'); rm.setAttribute('aria-label', 'Remove paper'); head.appendChild(rm); c.appendChild(head);
+      c.appendChild(b('Chromatography Instructions', instr, ''));
+      var cv = h('canvas', 'wd-paper'); cv.width = CW; cv.height = CH; cv.setAttribute('aria-label', 'Chromatography paper and beaker. Tap the pencil line to place ink dots.'); c.appendChild(cv);
+      var inkRow = h('div', 'wd-inks'); c.appendChild(inkRow);
+      var btns = h('div', 'wd-btns'); c.appendChild(btns);
+      var info = h('div', 'wd-chinfo'); c.appendChild(info);
+      var ctx = cv.getContext('2d');
+      function py() { return 70 + ch.lift; }
+      function front() { return WS - ch.p * (WS - 12); }
+      function draw() {
+        ctx.clearRect(0, 0, CW, CH);
+        ctx.strokeStyle = '#4f7aa8'; ctx.lineWidth = 3; ctx.fillStyle = 'rgba(235,246,255,.6)';
+        ctx.beginPath(); ctx.moveTo(22, 150); ctx.lineTo(22, 296); ctx.quadraticCurveTo(22, 308, 34, 308); ctx.lineTo(166, 308); ctx.quadraticCurveTo(178, 308, 178, 296); ctx.lineTo(178, 150); ctx.fill();
+        if (ch.water) { ctx.fillStyle = 'rgba(111,189,240,.85)'; ctx.beginPath(); ctx.moveTo(23, 274); ctx.lineTo(177, 274); ctx.lineTo(177, 296); ctx.quadraticCurveTo(177, 307, 166, 307); ctx.lineTo(34, 307); ctx.quadraticCurveTo(23, 307, 23, 296); ctx.fill(); }
+        var T = py();
+        ctx.fillStyle = '#fffdf2'; ctx.strokeStyle = '#c9bf9c'; ctx.lineWidth = 2; ctx.fillRect(PX, T, PW, PH); ctx.strokeRect(PX, T, PW, PH);
+        if (ch.p > 0) { var fy = T + front(); var g = ctx.createLinearGradient(0, fy, 0, T + PH); g.addColorStop(0, 'rgba(120,190,240,.15)'); g.addColorStop(1, 'rgba(120,190,240,.45)'); ctx.fillStyle = g; ctx.fillRect(PX + 1, fy, PW - 2, T + PH - fy - 1); ctx.strokeStyle = '#3a8fd0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(PX, fy); ctx.lineTo(PX + PW, fy); ctx.stroke(); ctx.fillStyle = '#2b6aa5'; ctx.font = '10px sans-serif'; ctx.fillText('solvent front', PX + PW + 4, fy + 3); }
+        ctx.strokeStyle = '#666'; ctx.lineWidth = 1.4; ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.moveTo(PX, T + PL); ctx.lineTo(PX + PW, T + PL); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#666'; ctx.font = '10px sans-serif'; ctx.fillText('pencil line', 2, T + PL + 3);
+        var dist = ch.p > 0 ? Math.max(0, PL - front()) : 0;
+        ch.dots.forEach(function (d, i) {
+          var ink = INKS[ch.inks[i]];
+          if (dist <= 0) { ctx.fillStyle = ink.col; ctx.beginPath(); ctx.arc(d, T + PL, 6, 0, 6.3); ctx.fill(); return; }
+          ink.dyes.slice().sort(function (a, z) { return z[2] - a[2]; }).forEach(function (dy) {
+            var y = T + PL - dy[2] * dist, grad = ctx.createLinearGradient(0, T + PL, 0, y);
+            ctx.globalAlpha = 0.38; ctx.strokeStyle = dy[1]; ctx.lineCap = 'round'; ctx.lineWidth = 13; ctx.beginPath(); ctx.moveTo(d, T + PL); ctx.lineTo(d, y); ctx.stroke(); ctx.globalAlpha = 0.75; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(d, T + PL); ctx.lineTo(d, y); ctx.stroke(); ctx.lineCap = 'butt';
+            ctx.globalAlpha = 0.95; ctx.fillStyle = dy[1]; ctx.beginPath(); ctx.ellipse(d, y, 6.5, 6.5 + Math.min(4, dist / 40), 0, 0, 6.3); ctx.fill(); ctx.globalAlpha = 1;
+          });
+        });
+        ctx.strokeStyle = '#4f7aa8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(22, 150); ctx.lineTo(22, 296); ctx.moveTo(178, 150); ctx.lineTo(178, 296); ctx.stroke();
+      }
+      ch.draw = draw;
+      function inks() {
+        inkRow.textContent = '';
+        ch.dots.forEach(function (d, i) {
+          var sel = h('select'); sel.setAttribute('aria-label', 'Ink for dot ' + (i + 1));
+          Object.keys(INKS).forEach(function (k) { var o = h('option', null, k); o.value = k; if (ch.inks[i] === k) o.selected = true; sel.appendChild(o); });
+          sel.disabled = ch.run || ch.done; sel.onchange = function () { ch.inks[i] = sel.value; draw(); };
+          var lb = h('label', null, 'Dot ' + (i + 1) + ': '); lb.appendChild(sel); inkRow.appendChild(lb);
+        });
+      }
+      function res() {
+        info.textContent = '';
+        if (!ch.done) return;
+        var t = h('table', 'wd-rf'); t.innerHTML = '<tr><th>Dot</th><th>Dye</th><th>Rf</th></tr>';
+        ch.dots.forEach(function (d, i) { INKS[ch.inks[i]].dyes.forEach(function (dy) { var r = t.insertRow(); r.innerHTML = '<td>' + (i + 1) + ': ' + ch.inks[i] + '</td><td><span class="swatch" style="background:' + dy[1] + '"></span> ' + dy[0] + '</td><td>' + dy[2].toFixed(2) + '</td>'; }); });
+        info.appendChild(t);
+      }
+      function btnsRender() {
+        btns.textContent = '';
+        btns.appendChild(b('Pour water into the beaker', function () { if (ch.run) return; ch.water = true; draw(); say_('Water poured. The level is below the pencil line, so the ink will not dissolve into the beaker. Now lower the paper.'); btnsRender(); }, ch.water ? 'ghost' : ''));
+        btns.appendChild(b('Lower the paper', function () { lower(); }, 'ghost'));
+        btns.appendChild(b('Speed ×' + (ch.speed === 1 ? '4' : '1'), function () { ch.speed = ch.speed === 1 ? 4 : 1; btnsRender(); }, 'ghost'));
+        btns.appendChild(b('Start again', function () { ch.dots = []; ch.water = false; ch.lift = -70; ch.p = 0; ch.run = false; ch.done = false; inks(); res(); draw(); btnsRender(); say_('Ready again. Tap the paper twice on the pencil line.'); }, 'ghost danger'));
+      }
+      function ready() {
+        if (ch.dots.length < 2) { say_('First tap the paper twice on the pencil line to place two ink dots.'); return false; }
+        if (!ch.water) { say_('Pour some water into the beaker first.'); return false; }
+        return true;
+      }
+      function lower() {
+        if (ch.run || ch.done || !ready()) return;
+        (function anim() { ch.lift = Math.min(0, ch.lift + 3); draw(); if (ch.lift < 0) requestAnimationFrame(anim); else go(); })();
+      }
+      function go() { ch.run = true; ch.t0 = performance.now(); ch.last = ch.t0; inks(); say_('The paper is in the water. Water climbs the paper by capillary action. The pencil line is above the water so the ink stays put.'); }
+      s.chromaStep = function (now) {
+        if (!ch.run) return; var dt = now - ch.last; ch.last = now;
+        ch.p = Math.min(1, ch.p + dt * ch.speed / 26000); draw();
+        var fr = PL - front();
+        if (fr > 0 && !ch.said1) { ch.said1 = true; say_('The water reaches the ink dots and dissolves the dyes. Each dot is a mixture of dyes.'); }
+        if (fr > 40 && !ch.said2) { ch.said2 = true; say_('The dyes are separating! Dyes that dissolve better in water and stick less to the paper travel further, so each dye moves at its own speed.'); }
+        if (ch.p >= 1) { ch.run = false; ch.done = true; inks(); res(); say_('The water reached the top. In a real experiment you would take the paper out before this and mark the solvent front. Rf = distance moved by the dye ÷ distance moved by the solvent. Notice the yellow dye is at the same height for both inks, so both inks contain the same yellow dye. Black ink is a mixture of three dyes.'); }
+      };
+      cv.addEventListener('pointerdown', function (e) {
+        var r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * CW / r.width, y = (e.clientY - r.top) * CH / r.height;
+        if (ch.run || ch.done) return;
+        if (x > PX && x < PX + PW && y > py() && y < py() + PH) {
+          if (ch.dots.length < 2 && Math.abs(y - (py() + PL)) < 34) {
+            if (ch.dots.some(function (d) { return Math.abs(d - x) < 22; })) { say_('Place the dots further apart so they do not touch.'); return; }
+            ch.dots.push(Math.max(PX + 10, Math.min(PX + PW - 10, x))); inks(); draw();
+            say_(ch.dots.length === 1 ? 'Dot 1 placed on the pencil line. Tap again for dot 2.' : 'Two dots placed. You can change which ink each dot is, then pour water and lower the paper.');
+            return;
+          }
+          if (ch.dots.length >= 2) { var sy = e.clientY, sl = ch.lift; cv.setPointerCapture(e.pointerId); cv.onpointermove = function (m) { ch.lift = Math.max(-70, Math.min(0, sl + (m.clientY - sy) * CH / r.height)); draw(); }; cv.onpointerup = function () { cv.onpointermove = null; cv.onpointerup = null; if (ch.lift > -4 && !ch.run) { if (ready()) { ch.lift = 0; draw(); go(); } else { ch.lift = -70; draw(); } } }; return; }
+          say_('Tap on the dashed pencil line to place an ink dot.');
+        }
+      });
+      inks(); res(); btnsRender(); draw();
+    }
+    var master = setInterval(function () {
+      if (!el.isConnected) { clearInterval(master); return; }
+      var now = performance.now(); last = now;
+      drainStep('top'); filterStep('top'); heatStep();
+      Object.keys(st).forEach(function (k) { if (st[k] && st[k].chromaStep) st[k].chromaStep(now); });
+    }, 50);
+    return { el: el, place: place, autoPlace: autoPlace, addTo: function (n, it) { if (st[n] && !st[n].chroma) add(n, it); else if (!st[n]) say_('That slot is empty. Tap it to choose equipment.'); } };
+  }
+
   window.SSLabs = { mount: function (root) {
     var grade = 0, cur = null, done = {}, day, key;
     root.lang = 'en'; root.dir = 'ltr'; root.className += ' lab';
@@ -821,6 +1259,7 @@
       function setSample(it, col) { if (!it) setLiq(sampleSvg, null); else fillFor(sampleSvg, it, col); }
       var sample = bench.querySelector('.sample'), label = sample.nextSibling;
       var mix = mixer(sample);
+      var wd = workdesk({ cur: function () { return cur; } });
       bench.children[1].appendChild(b('Empty beaker', function () {
         cur = null; setSample(null); label.textContent = 'Empty desk'; bench.className = 'lab-bench'; out.textContent = ''; acts.textContent = '';
         [].forEach.call(bench.querySelectorAll('.held'), function (x) { x.textContent = ''; });
@@ -868,7 +1307,8 @@
         pick(it); if (it.a.heat) { cell.hold(it); run('heat'); } else out.textContent = 'There is no heating result for ' + it.n + ' yet.';
       }
       function drop(it, z, t) {
-        if (it.gear) return takeOut(it);
+        if (it.gear) { if (z === 'slot') { wd.place(it, t.getAttribute('data-slot')); return; } if (wd.autoPlace(it)) return; return takeOut(it); }
+        if (z === 'slot') { wd.addTo(t.getAttribute('data-slot'), it); return; }
         if (z === 'heat' && !it.q) return heatOn(t, it);
         if (z === 'gear') return t.use(it);
         if (z === 'mix' || it.q) return mix.add(it);
@@ -936,10 +1376,10 @@
         group(g, ITEMS.filter(function (i) { return i.g === g; }).map(function (i) { var x = b(i.n, function () { pick(i); }), sw = h('span', 'swatch'); sw.style.background = kindOf(i) === 'gas' ? 'transparent' : i.c; sw.style.borderColor = i.c; x.insertBefore(sw, x.firstChild); return drag(x, i, drop); }));
       });
       group('Ions', IONS.map(function (i) { return drag(b(i.n, function () { mix.add(i); }), i, drop); }));
-      group('Equipment', Object.keys(GEAR).map(function (n, i) { var g = { n: n, i: i, gear: true }, x = b(n, function () { takeOut(g); }); x.insertBefore(icon(i), x.firstChild); return drag(x, g, drop); }));
+      group('Equipment', Object.keys(GEAR).map(function (n, i) { var g = { n: n, i: i, gear: true }, x = b(n, function () { if (!wd.autoPlace(g)) takeOut(g); }); x.insertBefore(icon(i), x.firstChild); return drag(x, g, drop); }));
       nav.firstChild.click();
       var work = h('div', 'lab-work'), stage = h('div');
-      [bench, tray, rigHost, acts, out, mix.el].forEach(function (n) { stage.appendChild(n); }); work.appendChild(stage); work.appendChild(shelf);
+      [bench, wd.el, tray, rigHost, acts, out, mix.el].forEach(function (n) { stage.appendChild(n); }); work.appendChild(stage); work.appendChild(shelf);
       stage.addEventListener('click', function (ev) {
         var t = ev.target.closest('[data-drop]'); if (!t || !cur || ev.target.closest('button, details, input')) return;
         var z = t.getAttribute('data-drop'); if (z !== 'desk') drop(cur, z, t);
