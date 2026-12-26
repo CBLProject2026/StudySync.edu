@@ -329,9 +329,9 @@
 
 
   /* ---------- Views and navigation ---------- */
-  var HASH = { term: 'terminal', voice: 'voice', ledger: 'ledger', career: 'career', vr: 'vr', courses: 'courses', classes: 'classes', teachers: 'teachers' };
+  var HASH = { term: 'terminal', voice: 'voice', ledger: 'ledger', vr: 'vr', courses: 'courses', classes: 'classes', teachers: 'teachers' };
   var VIEWS = {};
-  ['home', 'term', 'voice', 'ledger', 'career', 'vr', 'courses', 'classes', 'teachers'].forEach(function (n) { VIEWS[n] = { el: $('#v-' + n), inited: n === 'home' }; });
+  ['home', 'term', 'voice', 'ledger', 'vr', 'courses', 'classes', 'teachers'].forEach(function (n) { VIEWS[n] = { el: $('#v-' + n), inited: n === 'home' }; });
   var view = 'home';
 
   function showView(name, quiet) {
