@@ -1394,3 +1394,11 @@
     start();
   } };
 })();
+
+/* Home page button: opens Courses, then the Labs tab. */
+(function () {
+  var b = document.getElementById('labsCta'); if (!b) return;
+  b.addEventListener('click', function () {
+    window.SS.showView('courses'); var n = 0, iv = setInterval(function () { var t = document.querySelector('[data-t="labs"]'); if (t) { t.click(); clearInterval(iv); } else if (++n > 40) clearInterval(iv); }, 100);
+  });
+})();

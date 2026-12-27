@@ -525,3 +525,34 @@ a.vr-card:hover, a.vr-card:focus-visible { transform: translateY(-8px); border-c
 .lab-hint{border:2px dashed var(--line);border-radius:var(--r);padding:10px}
 .lab-pt{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:3px;margin:8px 0}
 .lab-pt .btn{padding:4px 0;margin:0;font-size:.75rem;text-align:center}
+
+/* Save slots */
+.slots-box{margin-top:22px;padding:14px;border:2px dashed var(--line);border-radius:var(--r);background:var(--surface)}
+.slots-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:10px 0}
+.slot{display:flex;flex-direction:column;gap:2px;text-align:start;padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;cursor:pointer;font:inherit;min-height:64px}
+.slot.full{border-style:solid;border-color:var(--main)}.slot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slot[aria-pressed=true]{outline:3px solid var(--main);outline-offset:1px}
+.slots-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.slots-row input{flex:1 1 150px}.slots-say{min-height:1.4em;margin:4px 0}
+/* The Labs button (PhET style) */
+.labcta-band{padding-block:0 clamp(1.5rem,4vw,2.5rem)}
+.labcta{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.2fr) auto;gap:20px;align-items:center;width:100%;text-align:start;color:#fff;font:inherit;cursor:pointer;padding:clamp(18px,3vw,30px);border:5px solid #ffd23f;border-radius:28px;background:linear-gradient(135deg,#0b57c7,#1e90ff 55%,#3fd0ff);box-shadow:0 10px 0 #083f94,0 18px 40px #1e90ff88;transition:transform .15s,box-shadow .15s}
+.labcta:hover,.labcta:focus-visible{transform:translateY(-5px) scale(1.01);outline:none;box-shadow:0 15px 0 #083f94,0 0 0 3px #fff,0 0 60px #ffd23faa}
+.labcta:active{transform:translateY(4px);box-shadow:0 4px 0 #083f94}
+.labcta::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:22px;background:linear-gradient(105deg,transparent 35%,#ffffff44 50%,transparent 65%);background-size:250% 100%;animation:labshine 3.2s linear infinite}
+.labcta strong{display:block;font-size:clamp(2rem,5vw,3.2rem);line-height:1.05;margin:4px 0;text-shadow:0 3px 0 #083f94}
+.labcta-badge{display:inline-block;background:#ffd23f;color:#5a3b00;font-weight:800;font-size:.72rem;letter-spacing:.1em;padding:3px 10px;border-radius:999px}
+.labcta-sub{display:block;font-size:1.02rem;line-height:1.5;margin:6px 0 10px}
+.labcta-chips i{display:inline-block;font-style:normal;font-size:.82rem;font-weight:700;background:#ffffff2e;border:1px solid #fff9;border-radius:999px;padding:3px 10px;margin:0 6px 6px 0}
+.labcta small{display:block;opacity:.9;margin-top:4px}
+.labcta-tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.lt{display:flex;flex-direction:column;align-items:center;background:#ffffff24;border:2px solid #ffffffaa;border-radius:16px;padding:8px}.lt svg{width:100%;max-width:92px}.lt em{font-style:normal;font-weight:800;font-size:.85rem;margin-top:2px}
+.lt svg path,.lt svg ellipse{fill:none;stroke:#fff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.lt .lt-liq{fill:#ffd23f;stroke:none}.lt .b{fill:#fff;animation:ltrise 2s ease-in infinite}.b2{animation-delay:.6s!important}.b3{animation-delay:1.2s!important}
+.lt .orb{transform-origin:40px 40px;animation:ltspin 3s linear infinite}.lt .o2{transform:rotate(60deg);animation-duration:4.5s}.lt .el{fill:#ffd23f}.lt .nuc{fill:#ff5a36}
+.lt .bn{fill:#cfd8e3}.lt .fl{fill:#ff8a1f!important;stroke:none!important;transform-origin:40px 36px;animation:ltflick .35s ease-in-out infinite alternate}.lt .fl2{fill:#ffe45c!important;stroke:none!important;transform-origin:40px 34px;animation:ltflick .25s ease-in-out infinite alternate}
+.lt .dr{fill:#7fd4ff;animation:ltdrop 1.4s ease-in infinite}.lt .d2{animation-delay:.7s}
+.labcta-play{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:1.1rem;letter-spacing:.1em}.labcta-play svg{width:clamp(70px,9vw,104px)}.labcta-play circle{fill:#ffd23f;stroke:#fff;stroke-width:3}.labcta-play path{fill:#0b57c7;stroke:none}
+.labcta:hover .labcta-play svg{animation:ltpulse .6s ease-in-out infinite alternate}
+@keyframes labshine{to{background-position:-250% 0}}@keyframes ltrise{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-26px);opacity:0}}@keyframes ltspin{to{transform:rotate(360deg)}}
+@keyframes ltflick{to{transform:scale(.88,1.08)}}@keyframes ltdrop{0%{transform:translateY(-6px);opacity:0}30%{opacity:1}100%{transform:translateY(16px);opacity:0}}@keyframes ltpulse{to{transform:scale(1.12)}}
+@media(max-width:860px){.labcta{grid-template-columns:1fr}.labcta-tiles{grid-template-columns:repeat(4,1fr)}.labcta-play{flex-direction:row;justify-content:center}.labcta-play svg{width:64px}}
+@media(prefers-reduced-motion:reduce){.labcta::before,.lt *,.labcta-play svg{animation:none!important}}

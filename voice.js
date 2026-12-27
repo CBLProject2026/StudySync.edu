@@ -112,6 +112,7 @@
         '<form class="term-form" id="voForm"><textarea id="voText" rows="1" data-i18n-ph="vo_type_ph" aria-label="Question"></textarea><button class="btn" type="submit" data-i18n="send"></button></form></div>' +
         '<div class="term-foot"><span class="ai-note" id="voNote"></span><button class="btn ghost" id="voClear" type="button" data-i18n="clear"></button></div></div>';
       var $ = function (s) { return SS.$(s, r); };
+      if (SS.slots) SS.slots.register('voice', r, { get: function () { return hist.length ? { input: hist[0].content, hist: hist.slice() } : null; }, set: function (x) { if (state !== 'idle') return; stopSpeech(); hist = x.hist.slice(); log.textContent = ''; hist.forEach(function (m) { addMsg(m.role === 'user' ? 'you' : 'guide', m.content); }); } });
       log = $('#voLog'); statusEl = $('#voStatus'); micBtn = $('#micBtn'); speakBox = $('#voSpeak'); noteEl = $('#voNote'); form = $('#voForm'); textIn = $('#voText');
       micBtn.addEventListener('click', function () { if (state === 'rec') stop(); else if (state === 'idle') start(); });
       $('#voHome').addEventListener('click', function () { SS.showView('home'); });

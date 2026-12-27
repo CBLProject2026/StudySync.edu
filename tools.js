@@ -19,11 +19,12 @@
       '<button class="btn" id="fcGo" type="button" data-i18n="fc_make"></button></div>' +
       '<p class="status" id="fcStatus" role="status"></p><div id="fcOut"></div><p class="ai-note" id="fcNote"></p>';
     var $ = function (s) { return SS.$(s, panel); };
-    var busy = false;
+    var busy = false, curCards = null;
 
     SS.tools.flashFill = function (text) { $('#fcIn').value = text; };
 
     function runDeck(cards) {
+      curCards = cards.slice();
       var out = $('#fcOut'); out.textContent = '';
       var queue = cards.slice(), pos = 0, known = 0, again = [], flipped = false;
       var prog = el('div', 'fc-progress');
@@ -68,6 +69,7 @@
       card.focus();
     }
 
+    if (SS.slots) SS.slots.register('flash', panel, { get: function () { return curCards ? { input: $('#fcIn').value, n: $('#fcN').value, cards: curCards } : null; }, set: function (d) { $('#fcIn').value = d.input || ''; $('#fcN').value = d.n || 10; $('#fcStatus').textContent = ''; runDeck(d.cards); } });
     $('#fcGo').addEventListener('click', async function () {
       if (busy) return;
       var text = $('#fcIn').value.trim(), n = clampInt($('#fcN').value, 3, 30, 10);
@@ -107,11 +109,13 @@
       r.readAsText(f);
     });
 
+    var lastD = null;
+    if (SS.slots) SS.slots.register('syllabus', panel, { get: function () { return lastD ? { input: $('#syIn').value, d: lastD } : null; }, set: function (x) { $('#syIn').value = x.input || ''; $('#syStatus').textContent = ''; render(x.d); SS.syllabus.set(x.d); } });
     function section(title) { var s = el('section', 'sy-sec'); s.appendChild(el('h3', null, title)); return s; }
     function list(items, ordered) { var l = el(ordered ? 'ol' : 'ul'); items.forEach(function (i) { l.appendChild(el('li', null, i)); }); return l; }
 
     function render(d) {
-      var out = $('#syOut'); out.textContent = '';
+      lastD = d; var out = $('#syOut'); out.textContent = '';
       if (d.course) out.appendChild(el('h3', 'sy-course', str(d.course)));
       if (d.overview) { var s0 = section(t('sy_overview')); s0.appendChild(el('p', null, str(d.overview))); out.appendChild(s0); }
       var topics = Array.isArray(d.topics) ? d.topics : [];
@@ -200,8 +204,10 @@
       return { title: str(d.title), questions: qs };
     }
 
+    var curExam = null;
+    if (SS.slots) SS.slots.register('exam', panel, { get: function () { return curExam ? { input: $('#egIn').value, n: $('#egN').value, diff: $('#egD').value, exam: curExam } : null; }, set: function (x) { $('#egIn').value = x.input || ''; $('#egN').value = x.n || 8; $('#egD').value = x.diff || 'medium'; $('#egStatus').textContent = ''; render(x.exam); } });
     function render(exam) {
-      var out = $('#egOut'); out.textContent = '';
+      curExam = exam; var out = $('#egOut'); out.textContent = '';
       if (exam.title) out.appendChild(el('h3', 'sy-course', exam.title));
       var boxes = [];
       exam.questions.forEach(function (q, i) {
