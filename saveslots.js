@@ -15,7 +15,7 @@
   function register(key, panel, api) {
     var box = h('section', 'slots-box'), sel = -1, say = '';
     function draw() {
-      box.textContent = ''; box.appendChild(h('h3', null, '💾 Save slots: ' + NAME[key]));
+      box.textContent = ''; box.appendChild(h('h3', null, 'Save slots: ' + NAME[key]));
       var st = h('p', 'slots-say'); st.setAttribute('role', 'status');
       if (!on()) {
         var asked = SS.LS.get(CK) === 'no';
